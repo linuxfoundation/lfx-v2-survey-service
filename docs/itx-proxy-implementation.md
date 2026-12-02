@@ -352,7 +352,7 @@ type IDMapper interface {
 type SurveyClient interface {
     ScheduleSurvey(ctx context.Context, req *itx.SurveyScheduleRequest) (*itx.SurveyScheduleResponse, error)
     GetSurvey(ctx context.Context, surveyID string) (*itx.SurveyScheduleResponse, error)
-    UpdateSurvey(ctx context.Context, surveyID string, req *itx.UpdateSurveyRequest) (*itx.SurveyScheduleResponse, error)
+    UpdateSurvey(ctx context.Context, surveyID string, req *itx.UpdateSurveyRequest) error // forwards If-Match; ITX answers 204 with no body
     DeleteSurvey(ctx context.Context, surveyID string) error
     BulkResendSurvey(ctx context.Context, surveyID string, req *itx.BulkResendRequest) error
     // ... more methods
