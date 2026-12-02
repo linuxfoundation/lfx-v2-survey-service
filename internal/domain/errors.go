@@ -9,11 +9,13 @@ import "errors"
 type ErrorType int
 
 const (
-	ErrorTypeValidation  ErrorType = iota // 400 Bad Request
-	ErrorTypeNotFound                     // 404 Not Found
-	ErrorTypeConflict                     // 409 Conflict
-	ErrorTypeInternal                     // 500 Internal Server Error
-	ErrorTypeUnavailable                  // 503 Service Unavailable
+	ErrorTypeValidation           ErrorType = iota // 400 Bad Request
+	ErrorTypeNotFound                              // 404 Not Found
+	ErrorTypeConflict                              // 409 Conflict
+	ErrorTypeInternal                              // 500 Internal Server Error
+	ErrorTypeUnavailable                           // 503 Service Unavailable
+	ErrorTypePreconditionFailed                    // 412 Precondition Failed
+	ErrorTypePreconditionRequired                  // 428 Precondition Required
 )
 
 // DomainError represents a domain-level error with semantic type
@@ -76,6 +78,26 @@ func NewInternalError(message string, err ...error) *DomainError {
 func NewUnavailableError(message string, err ...error) *DomainError {
 	return &DomainError{
 		Type:    ErrorTypeUnavailable,
+		Message: message,
+		Err:     errors.Join(err...),
+	}
+}
+
+// NewPreconditionFailedError creates an error for a stale If-Match: the resource changed since
+// the revision the caller read (412 Precondition Failed)
+func NewPreconditionFailedError(message string, err ...error) *DomainError {
+	return &DomainError{
+		Type:    ErrorTypePreconditionFailed,
+		Message: message,
+		Err:     errors.Join(err...),
+	}
+}
+
+// NewPreconditionRequiredError creates an error for a request that must carry an If-Match header
+// but does not (428 Precondition Required)
+func NewPreconditionRequiredError(message string, err ...error) *DomainError {
+	return &DomainError{
+		Type:    ErrorTypePreconditionRequired,
 		Message: message,
 		Err:     errors.Join(err...),
 	}

@@ -189,8 +189,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Id assumenda aliquid tenetur iste maxime.
-                                message: Ut nisi cupiditate quam.
+                                code: Aut a eos nostrum natus.
+                                message: Id at et.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -198,8 +198,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Similique quibusdam voluptates quis.
-                                message: Consequuntur eum.
+                                code: Unde ut repellat aut exercitationem laborum.
+                                message: Possimus iure sint et sunt amet aut.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -207,8 +207,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Rerum voluptatem.
-                                message: Consectetur at est nemo.
+                                code: Quo tempore porro.
+                                message: Assumenda cum ea eius illo.
                 "404":
                     description: 'NotFound: Not found'
                     content:
@@ -216,8 +216,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
-                                code: Excepturi enim molestias reiciendis ut.
-                                message: Quo porro et quam molestias excepturi.
+                                code: Aspernatur earum libero.
+                                message: Laudantium reprehenderit id aut.
                 "409":
                     description: 'Conflict: Conflict'
                     content:
@@ -225,8 +225,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ConflictError'
                             example:
-                                code: Fuga voluptatem aperiam ut delectus veritatis.
-                                message: Quasi molestias fugiat laudantium.
+                                code: Adipisci consequatur.
+                                message: Aspernatur in dolores ut voluptatum.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -234,8 +234,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Et voluptatem est.
-                                message: Quia necessitatibus maxime aperiam voluptatum et.
+                                code: Est a.
+                                message: Et ut iste et laborum.
                 "503":
                     description: 'ServiceUnavailable: Service unavailable'
                     content:
@@ -243,8 +243,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ServiceUnavailableError'
                             example:
-                                code: Delectus totam et quaerat.
-                                message: Laudantium rerum inventore sed quis.
+                                code: Error cumque maxime ex fugiat asperiores totam.
+                                message: Id laboriosam est officiis.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -286,6 +286,14 @@ paths:
             responses:
                 "200":
                     description: OK response.
+                    headers:
+                        ETag:
+                            description: ETag header value
+                            schema:
+                                type: string
+                                description: ETag header value
+                                example: '"123"'
+                            example: '"123"'
                     content:
                         application/json:
                             schema:
@@ -405,7 +413,7 @@ paths:
             tags:
                 - survey
             summary: update_survey survey
-            description: Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'
+            description: 'Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is ''disabled''. This is a partial update: fields that are omitted or empty are left unchanged, with two exceptions inherited from ITX. Omitting survey_reminder_rate_days sets it to 0 (no reminders), and committee_voting_enabled can only be changed to true. The request must carry an If-Match header with the ETag returned by GET /surveys/{survey_uid}; it is rejected with 428 when missing and 412 when the survey changed since that ETag was read. A successful update returns 204 No Content; read the survey again for its new ETag before updating it again.'
             operationId: survey#update_survey
             parameters:
                 - name: survey_uid
@@ -417,6 +425,15 @@ paths:
                     description: Survey identifier
                     example: b03cdbaf-53b1-4d47-bc04-dd7e459dd309
                   example: b03cdbaf-53b1-4d47-bc04-dd7e459dd309
+                - name: If-Match
+                  in: header
+                  description: If-Match header value for conditional requests
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: If-Match header value for conditional requests
+                    example: '"123"'
+                  example: '"123"'
             requestBody:
                 required: true
                 content:
@@ -435,65 +452,8 @@ paths:
                             survey_send_date: Aliquid similique.
                             survey_title: Maiores impedit omnis veniam consequuntur sed.
             responses:
-                "200":
-                    description: OK response.
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/SurveyScheduleResult'
-                            example:
-                                committee_category: Repudiandae architecto reprehenderit.
-                                committee_voting_enabled: false
-                                committees:
-                                    - committee_name: Technical Steering Committee
-                                      committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                                      nps_value: 0.7338553265470341
-                                      project_name: Kubernetes
-                                      project_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                                      survey_url: https://surveymonkey.com/r/abc123
-                                      total_recipients: 4380493782318789385
-                                      total_responses: 6703144626018872213
-                                    - committee_name: Technical Steering Committee
-                                      committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                                      nps_value: 0.7338553265470341
-                                      project_name: Kubernetes
-                                      project_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                                      survey_url: https://surveymonkey.com/r/abc123
-                                      total_recipients: 4380493782318789385
-                                      total_responses: 6703144626018872213
-                                created_at: "1993-12-25T23:00:09Z"
-                                creator_id: Animi qui.
-                                creator_name: Voluptatem voluptatum illo rerum maiores quibusdam.
-                                creator_username: Cum nesciunt reprehenderit amet atque ab eum.
-                                email_body: Saepe culpa in dolores quam.
-                                email_body_text: Veritatis nisi quasi totam nostrum.
-                                email_subject: Saepe ea.
-                                is_nps_survey: true
-                                is_project_survey: true
-                                last_modified_at: "2008-07-18T01:38:08Z"
-                                last_modified_by: Cum ea eius illo.
-                                latest_automated_reminder_sent_at: "1989-12-25T03:32:00Z"
-                                next_automated_reminder_at: "1981-02-10T07:06:15Z"
-                                nps_value: 0.09975922125423879
-                                num_automated_reminders_sent: 6943555353515688972
-                                num_automated_reminders_to_send: 6364581784360344319
-                                num_detractors: 4722579926130280982
-                                num_passives: 8337289837672265763
-                                num_promoters: 8107375938073788662
-                                response_status: scheduled
-                                send_immediately: false
-                                stage_filter: Earum autem et dolores eos autem.
-                                survey_cutoff_date: "2001-12-06T01:05:21Z"
-                                survey_monkey_id: Excepturi et quas autem dolores corporis.
-                                survey_reminder_rate_days: 1662089076712299150
-                                survey_send_date: "1996-11-20T06:00:47Z"
-                                survey_status: scheduled
-                                survey_title: Aspernatur earum libero.
-                                survey_url: Aspernatur odit.
-                                total_bounced_emails: 8967912608538120821
-                                total_recipients: 7275587620146515160
-                                total_responses: 3773156406319571058
-                                uid: 4e8165a9-9b29-4506-b093-ab0a4aae9b84
+                "204":
+                    description: No Content response.
                 "400":
                     description: 'BadRequest: Bad request'
                     content:
@@ -501,8 +461,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Eos corporis sit sit veniam quia.
-                                message: Perferendis eos et eveniet reprehenderit atque.
+                                code: Excepturi et quas autem dolores corporis.
+                                message: Harum earum autem et.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -510,8 +470,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Rerum quisquam in dolorem quidem repudiandae distinctio.
-                                message: Nam maiores omnis.
+                                code: Eos autem aut cum nesciunt.
+                                message: Amet atque ab.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -519,8 +479,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Suscipit et et illum et.
-                                message: Laboriosam excepturi perferendis maiores ullam est.
+                                code: Veniam voluptatem voluptatum illo rerum maiores quibusdam.
+                                message: Animi qui.
                 "404":
                     description: 'NotFound: Not found'
                     content:
@@ -528,8 +488,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
-                                code: Qui alias beatae libero totam.
-                                message: Est aut.
+                                code: Dolorem quidem cum autem.
+                                message: Ut sunt explicabo provident explicabo occaecati.
                 "409":
                     description: 'Conflict: Conflict'
                     content:
@@ -537,8 +497,26 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ConflictError'
                             example:
-                                code: Placeat error dolore molestiae.
-                                message: Sed laborum similique.
+                                code: Qui labore necessitatibus dolore sit.
+                                message: Aut nisi iste minus ducimus omnis.
+                "412":
+                    description: 'PreconditionFailed: Precondition failed'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PreconditionFailedError'
+                            example:
+                                code: Sunt magni.
+                                message: Non quaerat.
+                "428":
+                    description: 'PreconditionRequired: Precondition required'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PreconditionRequiredError'
+                            example:
+                                code: Suscipit sed totam quo quam dolorem molestias.
+                                message: Impedit molestiae.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -546,8 +524,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Sunt voluptatem deserunt fugiat dicta.
-                                message: Et laudantium.
+                                code: Praesentium distinctio quo omnis.
+                                message: Eius nam.
                 "503":
                     description: 'ServiceUnavailable: Service unavailable'
                     content:
@@ -555,8 +533,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ServiceUnavailableError'
                             example:
-                                code: Facilis impedit ea placeat maxime.
-                                message: Fuga corrupti nesciunt.
+                                code: Ea perferendis nihil nesciunt commodi assumenda aliquid.
+                                message: Sapiente aliquid quas quisquam.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -598,8 +576,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Mollitia explicabo inventore est dolorum omnis et.
-                                message: Velit velit a officiis voluptas porro.
+                                code: Ullam aliquid sequi porro laboriosam quia.
+                                message: Est placeat perferendis.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -607,8 +585,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Quas in illum qui at hic necessitatibus.
-                                message: Non ut.
+                                code: Sint dolor tempore quaerat quisquam ducimus labore.
+                                message: Perspiciatis esse pariatur et.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -616,8 +594,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Aut delectus.
-                                message: Eveniet earum nesciunt dicta quidem voluptatem aut.
+                                code: Unde quidem.
+                                message: Officiis quos qui culpa quaerat.
                 "404":
                     description: 'NotFound: Not found'
                     content:
@@ -625,8 +603,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
-                                code: Sit sit voluptas quod illum.
-                                message: Aliquam harum.
+                                code: Accusamus odit.
+                                message: Pariatur cum fugiat excepturi.
                 "409":
                     description: 'Conflict: Conflict'
                     content:
@@ -634,8 +612,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ConflictError'
                             example:
-                                code: Dolores maxime accusantium perferendis itaque omnis provident.
-                                message: Officiis hic quis.
+                                code: Dolore consequatur minus illum sit.
+                                message: Neque placeat repellendus dolor explicabo.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -643,8 +621,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Enim omnis ad.
-                                message: Voluptas repellat hic atque aut.
+                                code: Magnam minus iusto eaque.
+                                message: Unde vero magni saepe aut sunt.
                 "503":
                     description: 'ServiceUnavailable: Service unavailable'
                     content:
@@ -652,8 +630,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ServiceUnavailableError'
                             example:
-                                code: Beatae omnis explicabo sunt qui dolores laborum.
-                                message: Vero quia corporis ut.
+                                code: Modi velit.
+                                message: Et molestiae est error quisquam.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -705,23 +683,21 @@ paths:
                                       project_uid: 003170000123XHTAA2
                                 affected_projects:
                                     - id: 003170000123XHTAA2
-                                      logo_url: Aut id mollitia voluptas aut maiores.
+                                      logo_url: Veritatis temporibus sit illum totam.
                                       name: Express JS
                                       slug: express-gateway
                                       status: Active
                                     - id: 003170000123XHTAA2
-                                      logo_url: Aut id mollitia voluptas aut maiores.
+                                      logo_url: Veritatis temporibus sit illum totam.
+                                      name: Express JS
+                                      slug: express-gateway
+                                      status: Active
+                                    - id: 003170000123XHTAA2
+                                      logo_url: Veritatis temporibus sit illum totam.
                                       name: Express JS
                                       slug: express-gateway
                                       status: Active
                                 affected_recipients:
-                                    - email: john.doe@example.com
-                                      first_name: John
-                                      last_name: Doe
-                                      name: John Doe
-                                      role: Voting Rep
-                                      user_id: 005f1000009RbC4AAK
-                                      username: jdoe
                                     - email: john.doe@example.com
                                       first_name: John
                                       last_name: Doe
@@ -750,8 +726,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Quos est autem ut explicabo eius voluptates.
-                                message: Asperiores ducimus aut inventore.
+                                code: Ea perspiciatis.
+                                message: Culpa in.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -759,8 +735,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Consequatur sapiente at sed accusamus.
-                                message: Nemo nulla ullam et quasi nam eveniet.
+                                code: Quam dicta.
+                                message: Nisi quasi totam nostrum sit.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -768,8 +744,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Aspernatur doloremque odit suscipit.
-                                message: Perferendis nostrum.
+                                code: Architecto reprehenderit qui aut ipsum aspernatur odit.
+                                message: Occaecati nostrum molestiae.
                 "404":
                     description: 'NotFound: Not found'
                     content:
@@ -777,8 +753,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
-                                code: Quam repellendus.
-                                message: Temporibus nostrum qui labore.
+                                code: Vero quibusdam.
+                                message: Nihil eum quos dolores voluptatibus.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -786,8 +762,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Necessitatibus facere enim natus.
-                                message: Laborum doloribus maxime ullam voluptatum pariatur iure.
+                                code: Qui tenetur.
+                                message: Voluptatem corporis.
                 "503":
                     description: 'ServiceUnavailable: Service unavailable'
                     content:
@@ -795,8 +771,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ServiceUnavailableError'
                             example:
-                                code: Expedita ut.
-                                message: Nesciunt vel voluptatem cupiditate consectetur.
+                                code: Quam blanditiis dolorum accusantium corporis.
+                                message: Laboriosam sint fugit voluptatibus.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -855,8 +831,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Tenetur omnis.
-                                message: Amet deleniti aut.
+                                code: Quasi molestias fugiat laudantium.
+                                message: Et voluptatem est.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -864,8 +840,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Blanditiis harum quis debitis voluptatem laborum.
-                                message: Laudantium aut consectetur pariatur omnis.
+                                code: Quia necessitatibus maxime aperiam voluptatum et.
+                                message: Delectus totam et quaerat.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -873,8 +849,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Rerum natus placeat explicabo ut.
-                                message: Non eveniet esse consequatur omnis.
+                                code: Laudantium rerum inventore sed quis.
+                                message: Mollitia explicabo inventore est dolorum omnis et.
                 "404":
                     description: 'NotFound: Not found'
                     content:
@@ -882,8 +858,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
-                                code: Distinctio impedit cumque.
-                                message: Sit numquam et reprehenderit blanditiis animi aut.
+                                code: Velit velit a officiis voluptas porro.
+                                message: Quas in illum qui at hic necessitatibus.
                 "409":
                     description: 'Conflict: Conflict'
                     content:
@@ -891,8 +867,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ConflictError'
                             example:
-                                code: Quos consequatur voluptatum eius.
-                                message: Voluptatem ipsa quisquam vel velit.
+                                code: Non ut.
+                                message: Aut delectus.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -900,8 +876,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Unde dolor veniam ut laborum quo eos.
-                                message: Magni optio.
+                                code: Eveniet earum nesciunt dicta quidem voluptatem aut.
+                                message: Sit sit voluptas quod illum.
                 "503":
                     description: 'ServiceUnavailable: Service unavailable'
                     content:
@@ -909,8 +885,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ServiceUnavailableError'
                             example:
-                                code: Dolorum excepturi.
-                                message: Dolores temporibus odio cupiditate quam.
+                                code: Aliquam harum.
+                                message: Dolores maxime accusantium perferendis itaque omnis provident.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -989,8 +965,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Sunt itaque.
-                                message: Aut doloribus perspiciatis.
+                                code: Nesciunt autem optio officia.
+                                message: Quis iste pariatur reprehenderit.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -998,8 +974,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Ipsam aut voluptatum ipsam et nulla.
-                                message: Voluptate eius nihil ut ut quos.
+                                code: Labore harum eius consequatur.
+                                message: Nemo voluptatibus natus qui ipsa cum dolore.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -1007,8 +983,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Rerum nostrum provident nihil quam quaerat.
-                                message: Magni est dolor saepe voluptatem et eius.
+                                code: Aut earum praesentium nulla.
+                                message: Rerum molestiae officia.
                 "404":
                     description: 'NotFound: Not found'
                     content:
@@ -1016,8 +992,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
-                                code: Architecto autem corporis sit.
-                                message: Voluptas ut aut aut ducimus.
+                                code: Consequatur est cupiditate aut culpa minus.
+                                message: Vitae consectetur et.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1025,8 +1001,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Modi accusantium ad repellendus in quis saepe.
-                                message: Nulla veritatis ut harum possimus totam temporibus.
+                                code: Possimus nihil et aut explicabo.
+                                message: Iusto nemo impedit doloremque deleniti.
                 "503":
                     description: 'ServiceUnavailable: Service unavailable'
                     content:
@@ -1034,8 +1010,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ServiceUnavailableError'
                             example:
-                                code: Ab consequatur voluptas quae fuga velit possimus.
-                                message: Aut dolores itaque explicabo.
+                                code: Sint at quaerat.
+                                message: Ut provident qui voluptas explicabo.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -1076,8 +1052,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Est ducimus ut omnis et.
-                                message: Aliquam nobis.
+                                code: Sunt at velit.
+                                message: Non et et.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -1085,8 +1061,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Maiores id.
-                                message: Qui fugit laboriosam.
+                                code: Doloribus laudantium voluptas sit.
+                                message: Iure est earum voluptatem eos corporis.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -1094,8 +1070,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Error qui maiores.
-                                message: Officiis cum voluptatem error eum.
+                                code: Sit veniam.
+                                message: Facere perferendis.
                 "404":
                     description: 'NotFound: Not found'
                     content:
@@ -1103,8 +1079,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
-                                code: Error provident quo hic asperiores sint.
-                                message: Aut eveniet harum quo aut.
+                                code: Et eveniet reprehenderit.
+                                message: Inventore rerum quisquam in dolorem.
                 "409":
                     description: 'Conflict: Conflict'
                     content:
@@ -1112,8 +1088,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ConflictError'
                             example:
-                                code: Ut maiores.
-                                message: Id vel incidunt architecto inventore.
+                                code: Repudiandae distinctio consequuntur nam maiores omnis perspiciatis.
+                                message: Et et illum et.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1121,8 +1097,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: At reiciendis non consequuntur.
-                                message: Vel quia quisquam inventore sit.
+                                code: Laboriosam excepturi perferendis maiores ullam est.
+                                message: Qui alias beatae libero totam.
                 "503":
                     description: 'ServiceUnavailable: Service unavailable'
                     content:
@@ -1130,8 +1106,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ServiceUnavailableError'
                             example:
-                                code: Est ad doloribus omnis sit.
-                                message: Iusto voluptates est recusandae.
+                                code: Est aut.
+                                message: Placeat error dolore molestiae.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -1172,8 +1148,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Corrupti eos repudiandae.
-                                message: Deserunt ex et esse aut quo corporis.
+                                code: Sed laborum similique.
+                                message: Sunt voluptatem deserunt fugiat dicta.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -1181,8 +1157,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Animi laboriosam.
-                                message: Illum aspernatur animi maxime est et.
+                                code: Et laudantium.
+                                message: Facilis impedit ea placeat maxime.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -1190,8 +1166,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Eius ratione nisi facere.
-                                message: Enim placeat harum voluptatem.
+                                code: Fuga corrupti nesciunt.
+                                message: Id assumenda aliquid tenetur iste maxime.
                 "404":
                     description: 'NotFound: Not found'
                     content:
@@ -1199,8 +1175,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
-                                code: Sed voluptatibus doloribus optio in sit reprehenderit.
-                                message: Iusto autem.
+                                code: Ut nisi cupiditate quam.
+                                message: Similique quibusdam voluptates quis.
                 "409":
                     description: 'Conflict: Conflict'
                     content:
@@ -1208,8 +1184,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ConflictError'
                             example:
-                                code: Qui sequi repudiandae est alias nisi doloremque.
-                                message: In cum ipsa aliquam.
+                                code: Consequuntur eum.
+                                message: Rerum voluptatem.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1217,8 +1193,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Nisi qui repudiandae omnis molestiae assumenda.
-                                message: Vel ipsam laborum quos provident ad.
+                                code: Consectetur at est nemo.
+                                message: Excepturi enim molestias reiciendis ut.
                 "503":
                     description: 'ServiceUnavailable: Service unavailable'
                     content:
@@ -1226,8 +1202,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ServiceUnavailableError'
                             example:
-                                code: Id minima id.
-                                message: Nihil eos molestiae numquam.
+                                code: Quo porro et quam molestias excepturi.
+                                message: Fuga voluptatem aperiam ut delectus veritatis.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -1268,8 +1244,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Ut provident sed in qui.
-                                message: Nostrum voluptatem.
+                                code: Iste enim doloremque.
+                                message: Ratione eum est expedita exercitationem praesentium eaque.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -1277,8 +1253,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: At omnis.
-                                message: Consectetur modi quisquam non a omnis.
+                                code: Accusantium labore eos voluptatem et cum vitae.
+                                message: Ad quia veritatis.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -1286,8 +1262,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Incidunt veritatis molestiae molestiae temporibus rerum.
-                                message: Laborum impedit sed minima molestiae.
+                                code: Eos quis aut et officia.
+                                message: Eos nemo nihil cum et et.
                 "404":
                     description: 'NotFound: Not found'
                     content:
@@ -1295,8 +1271,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
-                                code: Non quisquam ea earum.
-                                message: Non ea necessitatibus ut.
+                                code: Maxime et nobis deserunt eligendi.
+                                message: Voluptatem enim blanditiis error voluptatem.
                 "409":
                     description: 'Conflict: Conflict'
                     content:
@@ -1304,8 +1280,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ConflictError'
                             example:
-                                code: Possimus et aut repudiandae beatae autem repellendus.
-                                message: Rerum dolores enim distinctio rerum eius earum.
+                                code: Quia temporibus ut nostrum a quia.
+                                message: Aliquid voluptas quas.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1313,8 +1289,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Assumenda enim culpa.
-                                message: Reiciendis facilis sunt.
+                                code: Ipsam commodi nobis dolore sit iste.
+                                message: Animi animi.
                 "503":
                     description: 'ServiceUnavailable: Service unavailable'
                     content:
@@ -1322,8 +1298,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ServiceUnavailableError'
                             example:
-                                code: Eum possimus laudantium aut pariatur qui provident.
-                                message: Eligendi quasi doloremque quidem.
+                                code: Et temporibus earum alias fuga debitis cum.
+                                message: Tempora maiores.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -1342,11 +1318,11 @@ paths:
                         schema:
                             $ref: '#/components/schemas/CreateExclusionRequestBody'
                         example:
-                            committee_uid: Reprehenderit et iure architecto numquam rerum.
-                            email: Aut autem omnis.
-                            global_exclusion: Quis quis quos.
-                            survey_uid: Harum error quis ea quos dicta odio.
-                            user_id: Distinctio id nihil dolores laboriosam.
+                            committee_uid: Incidunt veritatis molestiae molestiae temporibus rerum.
+                            email: Nostrum voluptatem.
+                            global_exclusion: Laborum impedit sed minima molestiae.
+                            survey_uid: Consectetur modi quisquam non a omnis.
+                            user_id: At omnis.
             responses:
                 "204":
                     description: No Content response.
@@ -1357,8 +1333,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Commodi soluta tempora molestiae error.
-                                message: Veniam assumenda et odit veritatis.
+                                code: Non quisquam ea earum.
+                                message: Non ea necessitatibus ut.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -1366,8 +1342,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Quis enim.
-                                message: Molestiae dolores laboriosam enim.
+                                code: Possimus et aut repudiandae beatae autem repellendus.
+                                message: Rerum dolores enim distinctio rerum eius earum.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -1375,8 +1351,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Dolores debitis expedita quam.
-                                message: Veniam aut molestiae.
+                                code: Assumenda enim culpa.
+                                message: Reiciendis facilis sunt.
                 "409":
                     description: 'Conflict: Conflict'
                     content:
@@ -1384,8 +1360,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ConflictError'
                             example:
-                                code: Enim ducimus corrupti.
-                                message: Ut at ex quo.
+                                code: Eum possimus laudantium aut pariatur qui provident.
+                                message: Eligendi quasi doloremque quidem.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1393,8 +1369,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Et aliquid et id perspiciatis.
-                                message: Excepturi tempore unde porro cum ipsum.
+                                code: Est ducimus ut omnis et.
+                                message: Aliquam nobis.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -1412,11 +1388,11 @@ paths:
                         schema:
                             $ref: '#/components/schemas/CreateExclusionRequestBody'
                         example:
-                            committee_uid: Asperiores at dicta iusto adipisci est est.
-                            email: Repellendus modi illo voluptatem ab possimus.
-                            global_exclusion: Soluta facilis rerum exercitationem.
-                            survey_uid: Incidunt libero quo voluptates accusamus omnis saepe.
-                            user_id: Dolorem voluptatum ab accusantium magni nesciunt deleniti.
+                            committee_uid: Beatae omnis explicabo sunt qui dolores laborum.
+                            email: Officiis hic quis.
+                            global_exclusion: Vero quia corporis ut.
+                            survey_uid: Voluptas repellat hic atque aut.
+                            user_id: Enim omnis ad.
             responses:
                 "201":
                     description: Created response.
@@ -1425,12 +1401,12 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ExclusionResult'
                             example:
-                                committee_uid: Recusandae itaque consequatur.
+                                committee_uid: Libero dolore non quos est autem.
                                 email: test@email.com
-                                global_exclusion: Et mollitia aut provident sint voluptas.
-                                survey_uid: Ut iusto eius qui.
+                                global_exclusion: Explicabo eius voluptates in asperiores ducimus aut.
+                                survey_uid: Aut id mollitia voluptas aut maiores.
                                 uid: 5f8b3c4d-9a2e-4f1b-8c7d-6e5a4b3c2d1e
-                                user_id: Sed similique blanditiis.
+                                user_id: Adipisci consequatur sapiente at.
                 "400":
                     description: 'BadRequest: Bad request'
                     content:
@@ -1438,8 +1414,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Tenetur sit facere ab.
-                                message: Veniam maiores distinctio temporibus facilis.
+                                code: Accusamus tempore nemo nulla.
+                                message: Et quasi nam eveniet omnis aspernatur doloremque.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -1447,8 +1423,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Velit quae dolor dolorem.
-                                message: Quo et eveniet repudiandae.
+                                code: Suscipit occaecati perferendis nostrum.
+                                message: Quam repellendus.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -1456,8 +1432,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Rerum autem molestias necessitatibus dolores fuga.
-                                message: Ab vitae qui ad tenetur vitae.
+                                code: Temporibus nostrum qui labore.
+                                message: Necessitatibus facere enim natus.
                 "409":
                     description: 'Conflict: Conflict'
                     content:
@@ -1465,8 +1441,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ConflictError'
                             example:
-                                code: Sed officiis officiis quasi.
-                                message: Aut eum eum sint excepturi totam et.
+                                code: Laborum doloribus maxime ullam voluptatum pariatur iure.
+                                message: Expedita ut.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1474,8 +1450,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Vel alias natus doloremque quia occaecati sunt.
-                                message: Quis non quod pariatur.
+                                code: Nesciunt vel voluptatem cupiditate consectetur.
+                                message: Ut provident sed in qui.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -1507,8 +1483,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Saepe voluptatum omnis.
-                                message: Dolor nesciunt autem optio officia voluptate.
+                                code: Sed voluptatibus doloribus optio in sit reprehenderit.
+                                message: Iusto autem.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -1516,8 +1492,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Iste pariatur reprehenderit voluptatem.
-                                message: Harum eius consequatur sint.
+                                code: Qui sequi repudiandae est alias nisi doloremque.
+                                message: In cum ipsa aliquam.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -1525,8 +1501,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Voluptatibus natus qui.
-                                message: Cum dolore aut.
+                                code: Nisi qui repudiandae omnis molestiae assumenda.
+                                message: Vel ipsam laborum quos provident ad.
                 "409":
                     description: 'Conflict: Conflict'
                     content:
@@ -1534,8 +1510,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ConflictError'
                             example:
-                                code: Earum praesentium nulla voluptates.
-                                message: Molestiae officia amet consequatur est cupiditate.
+                                code: Id minima id.
+                                message: Nihil eos molestiae numquam.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1543,8 +1519,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Culpa minus consequuntur vitae.
-                                message: Et in possimus nihil et aut explicabo.
+                                code: Tenetur omnis.
+                                message: Amet deleniti aut.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -1573,25 +1549,28 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ExtendedExclusionResult'
                             example:
-                                committee_uid: Ratione ut consequatur ullam.
+                                committee_uid: Harum quo aut.
                                 email: test@email.com
-                                global_exclusion: Voluptatem maiores sunt quaerat praesentium reprehenderit eos.
-                                survey_uid: Vero in.
+                                global_exclusion: Ut maiores.
+                                survey_uid: Hic asperiores sint rem aut.
                                 uid: 5f8b3c4d-9a2e-4f1b-8c7d-6e5a4b3c2d1e
                                 user:
                                     emails:
-                                        - email_address: Eum iste veritatis repellendus quisquam.
-                                          id: Aut odio vero et esse et aut.
-                                          is_primary: true
-                                        - email_address: Eum iste veritatis repellendus quisquam.
-                                          id: Aut odio vero et esse et aut.
-                                          is_primary: true
-                                        - email_address: Eum iste veritatis repellendus quisquam.
-                                          id: Aut odio vero et esse et aut.
-                                          is_primary: true
-                                    id: Est saepe numquam eum laudantium doloremque eum.
-                                    username: Id earum quod eum delectus autem et.
-                                user_id: Consequuntur veniam.
+                                        - email_address: Voluptatem error eum consequuntur error.
+                                          id: Qui maiores perferendis officiis.
+                                          is_primary: false
+                                        - email_address: Voluptatem error eum consequuntur error.
+                                          id: Qui maiores perferendis officiis.
+                                          is_primary: false
+                                        - email_address: Voluptatem error eum consequuntur error.
+                                          id: Qui maiores perferendis officiis.
+                                          is_primary: false
+                                        - email_address: Voluptatem error eum consequuntur error.
+                                          id: Qui maiores perferendis officiis.
+                                          is_primary: false
+                                    id: Maiores id.
+                                    username: Qui fugit laboriosam.
+                                user_id: Id vel incidunt architecto inventore.
                 "400":
                     description: 'BadRequest: Bad request'
                     content:
@@ -1599,8 +1578,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Quos minima odio.
-                                message: Necessitatibus molestias aperiam ea illum delectus optio.
+                                code: At reiciendis non consequuntur.
+                                message: Vel quia quisquam inventore sit.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -1608,8 +1587,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Quod porro dignissimos qui sint quod.
-                                message: Sed in omnis ipsa fugit iusto.
+                                code: Est ad doloribus omnis sit.
+                                message: Iusto voluptates est recusandae.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -1617,8 +1596,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Facilis sint.
-                                message: Quo qui est maxime ut itaque.
+                                code: Corrupti eos repudiandae.
+                                message: Deserunt ex et esse aut quo corporis.
                 "404":
                     description: 'NotFound: Not found'
                     content:
@@ -1626,8 +1605,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/NotFoundError'
                             example:
-                                code: In porro aspernatur.
-                                message: Eius esse.
+                                code: Animi laboriosam.
+                                message: Illum aspernatur animi maxime est et.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1635,8 +1614,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Et quisquam et qui consectetur.
-                                message: Reiciendis et quos.
+                                code: Eius ratione nisi facere.
+                                message: Enim placeat harum voluptatem.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -1688,11 +1667,11 @@ paths:
                                       id: "412349483"
                                       nickname: Board NPS
                                       title: Board Member NPS
-                                    - href: https://api.surveymonkey.com/v3/surveys/412349483
-                                      id: "412349483"
-                                      nickname: Board NPS
-                                      title: Board Member NPS
                             example:
+                                - href: https://api.surveymonkey.com/v3/surveys/412349483
+                                  id: "412349483"
+                                  nickname: Board NPS
+                                  title: Board Member NPS
                                 - href: https://api.surveymonkey.com/v3/surveys/412349483
                                   id: "412349483"
                                   nickname: Board NPS
@@ -1708,8 +1687,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Ad explicabo.
-                                message: Et distinctio optio blanditiis id neque hic.
+                                code: Repellat est id.
+                                message: Optio enim.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -1717,8 +1696,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Nihil numquam iure ut impedit fugiat.
-                                message: Maxime rerum a exercitationem molestias aliquam maiores.
+                                code: Quidem dolorum eos qui id.
+                                message: Id illo sunt error accusamus.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -1726,8 +1705,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Possimus culpa.
-                                message: Et aut explicabo dolorem quis numquam.
+                                code: Nemo a natus eius fugiat.
+                                message: Sunt ipsa incidunt ullam ad nulla vitae.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1735,8 +1714,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Ut ipsam laborum aut.
-                                message: Animi voluptas.
+                                code: Deleniti occaecati numquam.
+                                message: Temporibus voluptas quidem sint omnis et.
                 "503":
                     description: 'ServiceUnavailable: Service unavailable'
                     content:
@@ -1744,8 +1723,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ServiceUnavailableError'
                             example:
-                                code: Nihil sit commodi.
-                                message: Atque voluptate accusamus non et.
+                                code: Voluptatum sed temporibus mollitia eum omnis.
+                                message: Sit quaerat pariatur.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -1764,8 +1743,8 @@ paths:
                         schema:
                             $ref: '#/components/schemas/ValidateEmailRequestBody'
                         example:
-                            body: Voluptatum et qui voluptatum eveniet ipsam corrupti.
-                            subject: Autem eum vero id quod.
+                            body: Quibusdam minima ut quis dolore incidunt velit.
+                            subject: Velit eum consectetur inventore.
             responses:
                 "200":
                     description: OK response.
@@ -1783,8 +1762,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BadRequestError'
                             example:
-                                code: Ipsum fugiat.
-                                message: Vel consequatur sit rem quo.
+                                code: Nihil corporis ad est.
+                                message: Harum molestiae ex explicabo.
                 "401":
                     description: 'Unauthorized: Unauthorized'
                     content:
@@ -1792,8 +1771,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/UnauthorizedError'
                             example:
-                                code: Sunt quaerat quas tempora.
-                                message: Ea quis nostrum maxime minus libero aut.
+                                code: Cum voluptatem eius.
+                                message: Occaecati modi iure.
                 "403":
                     description: 'Forbidden: Forbidden'
                     content:
@@ -1801,8 +1780,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ForbiddenError'
                             example:
-                                code: Nesciunt nemo commodi officia voluptate aperiam nihil.
-                                message: Dolorem dolorem ut iusto voluptatem incidunt.
+                                code: Sit accusantium quasi illum quasi ratione minus.
+                                message: Libero sit rerum voluptatem dolorem est.
                 "500":
                     description: 'InternalServerError: Internal server error'
                     content:
@@ -1810,8 +1789,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/InternalServerError'
                             example:
-                                code: Doloremque dolor soluta.
-                                message: Veritatis voluptatibus.
+                                code: Magnam reiciendis voluptas eaque culpa illo.
+                                message: Ad non.
             security:
                 - jwt_header_Authorization:
                     - manage:projects
@@ -1824,15 +1803,15 @@ components:
                 code:
                     type: string
                     description: HTTP status code
-                    example: Reiciendis vitae eum accusamus consectetur perspiciatis autem.
+                    example: Voluptatem aspernatur modi qui voluptates autem.
                 message:
                     type: string
                     description: Error message
-                    example: Debitis eum error eos sed fugiat.
+                    example: Modi ducimus ut ab atque.
             description: Bad request error response
             example:
-                code: Dolor vero iusto sit voluptatem labore.
-                message: Id voluptatem distinctio qui necessitatibus distinctio.
+                code: Sapiente non explicabo dicta.
+                message: Libero fuga voluptatem repudiandae magnam.
             required:
                 - code
                 - message
@@ -1843,7 +1822,7 @@ components:
                     type: array
                     items:
                         type: string
-                        example: Voluptates ipsa quidem modi fugit delectus accusamus.
+                        example: Illum enim ut harum laboriosam repudiandae fuga.
                     description: Array of recipient IDs to resend survey emails to
                     example:
                         - cba14f40-1636-11ec-9621-0242ac130002
@@ -1860,15 +1839,15 @@ components:
                 code:
                     type: string
                     description: HTTP status code
-                    example: Id at commodi et omnis et voluptatem.
+                    example: Corrupti minima.
                 message:
                     type: string
                     description: Error message
-                    example: Et voluptas asperiores magni molestiae.
+                    example: Animi adipisci neque aut odit quia itaque.
             description: Conflict error response
             example:
-                code: Omnis consequatur quia quaerat nobis delectus et.
-                message: Voluptatem voluptatem quasi aut.
+                code: Enim commodi asperiores quos sit fuga iste.
+                message: Quia debitis eius nostrum.
             required:
                 - code
                 - message
@@ -1878,29 +1857,29 @@ components:
                 committee_uid:
                     type: string
                     description: Committee UID for survey-specific exclusion
-                    example: Cumque non dolor sed dignissimos.
+                    example: Error deleniti aspernatur sit rerum.
                 email:
                     type: string
                     description: Survey responder's email
-                    example: A cumque beatae minima expedita.
+                    example: Molestiae doloribus.
                 global_exclusion:
                     type: string
                     description: Global exclusion flag
-                    example: Et totam qui id.
+                    example: Repudiandae sint quod dolores explicabo sapiente a.
                 survey_uid:
                     type: string
                     description: Survey UID for survey-specific exclusion
-                    example: Consequatur accusamus molestiae eos.
+                    example: Quasi sequi.
                 user_id:
                     type: string
                     description: Recipient's user ID
-                    example: Explicabo quos.
+                    example: Nostrum sapiente sint amet.
             example:
-                committee_uid: Incidunt tenetur ea eligendi voluptatem quibusdam.
-                email: Nemo quisquam est maiores ratione consequatur saepe.
-                global_exclusion: Velit dignissimos a eum.
-                survey_uid: Harum nemo dicta numquam in ullam sed.
-                user_id: Ut consequatur.
+                committee_uid: Ut est deleniti molestias a et.
+                email: Totam iste possimus deleniti eligendi quidem.
+                global_exclusion: Qui consequatur et cum sit.
+                survey_uid: Pariatur et similique hic ut architecto.
+                user_id: Quia eum sapiente aut.
         ExcludedCommittee:
             type: object
             properties:
@@ -1950,7 +1929,7 @@ components:
                 committee_uid:
                     type: string
                     description: Committee UID
-                    example: Minima vitae et autem quia facilis adipisci.
+                    example: Quisquam perferendis enim.
                 email:
                     type: string
                     description: Survey responder's email
@@ -1958,11 +1937,11 @@ components:
                 global_exclusion:
                     type: string
                     description: Global exclusion flag
-                    example: Aut qui aut quibusdam eius sed ut.
+                    example: Numquam minima tempora non aspernatur aut voluptas.
                 survey_uid:
                     type: string
                     description: Survey UID
-                    example: Odit esse.
+                    example: Quia autem.
                 uid:
                     type: string
                     description: Exclusion unique identifier
@@ -1970,15 +1949,15 @@ components:
                 user_id:
                     type: string
                     description: Recipient's user ID
-                    example: Maiores et voluptas ut qui.
+                    example: Nulla autem ipsum.
             description: A survey or global exclusion
             example:
-                committee_uid: Perferendis est.
+                committee_uid: Et nostrum.
                 email: test@email.com
-                global_exclusion: Neque hic veritatis cum dolorem id.
-                survey_uid: Qui inventore.
+                global_exclusion: Ipsa nihil.
+                survey_uid: Assumenda in eos ex tenetur omnis.
                 uid: 5f8b3c4d-9a2e-4f1b-8c7d-6e5a4b3c2d1e
-                user_id: Ipsam qui a et.
+                user_id: Quam consequuntur.
             required:
                 - uid
         ExclusionUser:
@@ -1999,17 +1978,14 @@ components:
                         - email_address: Saepe voluptas.
                           id: Laboriosam ipsam explicabo et consequuntur accusantium.
                           is_primary: true
-                        - email_address: Saepe voluptas.
-                          id: Laboriosam ipsam explicabo et consequuntur accusantium.
-                          is_primary: true
                 id:
                     type: string
                     description: User ID
-                    example: Earum dolorem rerum molestiae aut.
+                    example: Eius sunt dolorum et suscipit consequuntur.
                 username:
                     type: string
                     description: Username
-                    example: Tenetur voluptas ut illo neque.
+                    example: In mollitia fugiat voluptatem minus.
             description: User information for an exclusion
             example:
                 emails:
@@ -2019,15 +1995,18 @@ components:
                     - email_address: Saepe voluptas.
                       id: Laboriosam ipsam explicabo et consequuntur accusantium.
                       is_primary: true
-                id: Dolorum explicabo est esse cumque sequi.
-                username: Id ipsum explicabo sed rerum alias.
+                    - email_address: Saepe voluptas.
+                      id: Laboriosam ipsam explicabo et consequuntur accusantium.
+                      is_primary: true
+                id: Eos voluptatem quibusdam.
+                username: Laudantium molestiae.
         ExtendedExclusionResult:
             type: object
             properties:
                 committee_uid:
                     type: string
                     description: Committee UID
-                    example: Accusamus et ea natus aspernatur.
+                    example: Ut sit quia voluptatibus minima non temporibus.
                 email:
                     type: string
                     description: Survey responder's email
@@ -2035,11 +2014,11 @@ components:
                 global_exclusion:
                     type: string
                     description: Global exclusion flag
-                    example: Et aperiam dignissimos beatae.
+                    example: Aut minus libero illo dignissimos.
                 survey_uid:
                     type: string
                     description: Survey UID
-                    example: Cumque commodi aliquid laboriosam et recusandae.
+                    example: Dolores maxime rerum et et.
                 uid:
                     type: string
                     description: Exclusion unique identifier
@@ -2049,13 +2028,13 @@ components:
                 user_id:
                     type: string
                     description: Recipient's user ID
-                    example: Consequatur quis exercitationem.
+                    example: Itaque deserunt iste dicta laudantium delectus hic.
             description: A survey or global exclusion with user information
             example:
-                committee_uid: Sit excepturi ea.
+                committee_uid: Alias sit nisi.
                 email: test@email.com
-                global_exclusion: Et error nihil amet quo voluptatem velit.
-                survey_uid: Aut est quis sed.
+                global_exclusion: Sit ut.
+                survey_uid: Amet qui officia.
                 uid: 5f8b3c4d-9a2e-4f1b-8c7d-6e5a4b3c2d1e
                 user:
                     emails:
@@ -2070,7 +2049,7 @@ components:
                           is_primary: true
                     id: Cum reiciendis ad expedita iusto sunt ab.
                     username: Voluptatum porro ut quo occaecati.
-                user_id: Id praesentium.
+                user_id: Voluptas laudantium voluptatibus soluta.
             required:
                 - uid
         ForbiddenError:
@@ -2079,15 +2058,15 @@ components:
                 code:
                     type: string
                     description: HTTP status code
-                    example: Quae in est ea.
+                    example: Natus sit maiores.
                 message:
                     type: string
                     description: Error message
-                    example: Rerum aspernatur.
+                    example: Eum doloribus harum rerum rem.
             description: Forbidden error response
             example:
-                code: Ut sint ducimus eligendi.
-                message: Hic omnis.
+                code: Ullam cumque dignissimos.
+                message: Esse deleniti ea tempora.
             required:
                 - code
                 - message
@@ -2145,15 +2124,15 @@ components:
                 code:
                     type: string
                     description: HTTP status code
-                    example: Voluptate dolore.
+                    example: Optio sit non.
                 message:
                     type: string
                     description: Error message
-                    example: Et quia dignissimos enim aut.
+                    example: Praesentium architecto nostrum aut vel odio.
             description: Internal server error response
             example:
-                code: Perferendis fugiat temporibus non vel.
-                message: Id itaque eligendi amet assumenda perferendis corporis.
+                code: Magni qui numquam.
+                message: Temporibus velit labore quo.
             required:
                 - code
                 - message
@@ -2167,7 +2146,7 @@ components:
                 logo_url:
                     type: string
                     description: Project logo URL
-                    example: Aperiam et ut.
+                    example: Laborum est omnis.
                 name:
                     type: string
                     description: Project name
@@ -2192,7 +2171,7 @@ components:
             description: LFX Project information
             example:
                 id: 003170000123XHTAA2
-                logo_url: Vel ea.
+                logo_url: Consequatur sit fugit.
                 name: Express JS
                 slug: express-gateway
                 status: Active
@@ -2207,15 +2186,51 @@ components:
                 code:
                     type: string
                     description: HTTP status code
-                    example: Quas sunt.
+                    example: Totam asperiores iure fuga.
                 message:
                     type: string
                     description: Error message
-                    example: Voluptatum laudantium voluptatem corrupti odit qui doloremque.
+                    example: Culpa fugit neque voluptatem ut id voluptatem.
             description: Not found error response
             example:
-                code: In voluptate doloribus est et id est.
-                message: Ut est sed accusamus atque omnis.
+                code: Autem beatae.
+                message: Quia illo ullam mollitia repellat.
+            required:
+                - code
+                - message
+        PreconditionFailedError:
+            type: object
+            properties:
+                code:
+                    type: string
+                    description: HTTP status code
+                    example: Iusto fugit ut repellat voluptates quis aut.
+                message:
+                    type: string
+                    description: Error message
+                    example: Velit quos et aliquid quia.
+            description: 'Precondition failed error response: the resource changed since the If-Match revision'
+            example:
+                code: Similique nobis placeat natus.
+                message: Voluptatem esse exercitationem.
+            required:
+                - code
+                - message
+        PreconditionRequiredError:
+            type: object
+            properties:
+                code:
+                    type: string
+                    description: HTTP status code
+                    example: Voluptas doloribus atque quisquam totam hic.
+                message:
+                    type: string
+                    description: Error message
+                    example: Et blanditiis.
+            description: 'Precondition required error response: the request must include an If-Match header'
+            example:
+                code: Iste quae aut est et.
+                message: Doloribus esse.
             required:
                 - code
                 - message
@@ -2228,11 +2243,6 @@ components:
                         $ref: '#/components/schemas/ExcludedCommittee'
                     description: List of affected committees
                     example:
-                        - committee_category: Technical Steering Committee
-                          committee_name: Technical Steering Committee
-                          committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                          project_name: Kubernetes
-                          project_uid: 003170000123XHTAA2
                         - committee_category: Technical Steering Committee
                           committee_name: Technical Steering Committee
                           committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
@@ -2264,12 +2274,29 @@ components:
                           name: Express JS
                           slug: express-gateway
                           status: Active
+                        - id: 003170000123XHTAA2
+                          logo_url: Quisquam ipsum eum mollitia ea magni.
+                          name: Express JS
+                          slug: express-gateway
+                          status: Active
+                        - id: 003170000123XHTAA2
+                          logo_url: Quisquam ipsum eum mollitia ea magni.
+                          name: Express JS
+                          slug: express-gateway
+                          status: Active
                 affected_recipients:
                     type: array
                     items:
                         $ref: '#/components/schemas/ITXPreviewRecipient'
                     description: List of affected recipients
                     example:
+                        - email: john.doe@example.com
+                          first_name: John
+                          last_name: Doe
+                          name: John Doe
+                          role: Voting Rep
+                          user_id: 005f1000009RbC4AAK
+                          username: jdoe
                         - email: john.doe@example.com
                           first_name: John
                           last_name: Doe
@@ -2297,11 +2324,6 @@ components:
                       committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
                       project_name: Kubernetes
                       project_uid: 003170000123XHTAA2
-                    - committee_category: Technical Steering Committee
-                      committee_name: Technical Steering Committee
-                      committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                      project_name: Kubernetes
-                      project_uid: 003170000123XHTAA2
                 affected_projects:
                     - id: 003170000123XHTAA2
                       logo_url: Quisquam ipsum eum mollitia ea magni.
@@ -2313,7 +2335,31 @@ components:
                       name: Express JS
                       slug: express-gateway
                       status: Active
+                    - id: 003170000123XHTAA2
+                      logo_url: Quisquam ipsum eum mollitia ea magni.
+                      name: Express JS
+                      slug: express-gateway
+                      status: Active
+                    - id: 003170000123XHTAA2
+                      logo_url: Quisquam ipsum eum mollitia ea magni.
+                      name: Express JS
+                      slug: express-gateway
+                      status: Active
                 affected_recipients:
+                    - email: john.doe@example.com
+                      first_name: John
+                      last_name: Doe
+                      name: John Doe
+                      role: Voting Rep
+                      user_id: 005f1000009RbC4AAK
+                      username: jdoe
+                    - email: john.doe@example.com
+                      first_name: John
+                      last_name: Doe
+                      name: John Doe
+                      role: Voting Rep
+                      user_id: 005f1000009RbC4AAK
+                      username: jdoe
                     - email: john.doe@example.com
                       first_name: John
                       last_name: Doe
@@ -2342,27 +2388,27 @@ components:
                 creator_id:
                     type: string
                     description: Ignored. The creator is the authenticated user.
-                    example: Error asperiores.
+                    example: Ut vel culpa quia.
                 creator_name:
                     type: string
                     description: Ignored. The creator's name is resolved from the authenticated user.
-                    example: Eveniet rerum asperiores sint eos sit ullam.
+                    example: Architecto odit velit odio voluptate corporis voluptas.
                 creator_username:
                     type: string
                     description: Ignored. The creator is the authenticated user.
-                    example: Expedita cupiditate qui et ipsam.
+                    example: Autem voluptas exercitationem architecto quaerat unde.
                 email_body:
                     type: string
                     description: Email body HTML content
-                    example: Dolor perspiciatis est suscipit.
+                    example: Et nihil iste molestiae.
                 email_body_text:
                     type: string
                     description: Email body plain text content
-                    example: Laboriosam est.
+                    example: Vero ut voluptatum sed cupiditate eos.
                 email_subject:
                     type: string
                     description: Email subject line
-                    example: Consequatur possimus quis iusto tenetur atque provident.
+                    example: Distinctio porro provident.
                 is_project_survey:
                     type: boolean
                     description: Whether the survey is project-level (true) or global-level (false)
@@ -2370,49 +2416,49 @@ components:
                 send_immediately:
                     type: boolean
                     description: Send immediately (true) or schedule for later (false)
-                    example: false
+                    example: true
                 stage_filter:
                     type: string
                     description: Project stage filter for global surveys
-                    example: Sed hic ut omnis soluta voluptas.
+                    example: Iure consectetur nihil doloremque eum.
                 survey_cutoff_date:
                     type: string
                     description: Survey cutoff/end date (RFC3339 format)
-                    example: Quasi quaerat sit delectus consequuntur quia animi.
+                    example: Voluptas placeat.
                 survey_monkey_id:
                     type: string
                     description: SurveyMonkey survey ID
-                    example: Repellendus porro et rerum.
+                    example: Ad occaecati dolore reprehenderit fugiat neque provident.
                 survey_reminder_rate_days:
                     type: integer
                     description: Days between automatic reminder emails (0 = no reminders)
-                    example: 4907398021232387231
+                    example: 8100400816618747579
                     format: int64
                 survey_send_date:
                     type: string
                     description: Date to send the survey (RFC3339 format)
-                    example: Sequi eum dolorum quidem eum et.
+                    example: Eius nisi nemo accusantium voluptas ab.
                 survey_title:
                     type: string
                     description: Survey title
-                    example: Quod temporibus quos dolores libero magnam.
+                    example: Minima quia et.
             example:
                 committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                committee_voting_enabled: false
-                creator_id: Quisquam est dignissimos nemo temporibus sunt temporibus.
-                creator_name: Ut rerum quis.
-                creator_username: Voluptate perferendis esse in.
-                email_body: Qui numquam nam et similique.
-                email_body_text: Provident quia cumque perspiciatis natus.
-                email_subject: Sint enim voluptas voluptatibus rerum et.
-                is_project_survey: true
-                send_immediately: true
-                stage_filter: Perspiciatis minus vel et est.
-                survey_cutoff_date: Et eos debitis incidunt repellendus qui repudiandae.
-                survey_monkey_id: Suscipit facilis reiciendis sed sequi beatae.
-                survey_reminder_rate_days: 3124647685120782883
-                survey_send_date: Maiores odit.
-                survey_title: Laboriosam et sit perferendis.
+                committee_voting_enabled: true
+                creator_id: Nemo voluptatem.
+                creator_name: Fugiat unde est neque dolores ut.
+                creator_username: Natus corporis.
+                email_body: Culpa consequatur.
+                email_body_text: Voluptates esse nisi magni qui rem.
+                email_subject: Dolores voluptatem maxime.
+                is_project_survey: false
+                send_immediately: false
+                stage_filter: Ea dignissimos dolorem vel deserunt.
+                survey_cutoff_date: Sed dolores maxime.
+                survey_monkey_id: Fugit architecto in dolorem vel recusandae.
+                survey_reminder_rate_days: 4478703501584727468
+                survey_send_date: Vel dolorem.
+                survey_title: Rerum adipisci voluptas assumenda rerum.
             required:
                 - committee_uid
         ServiceUnavailableError:
@@ -2421,15 +2467,15 @@ components:
                 code:
                     type: string
                     description: HTTP status code
-                    example: Quis vitae.
+                    example: Accusantium id tempore possimus quo.
                 message:
                     type: string
                     description: Error message
-                    example: Non necessitatibus alias impedit sunt.
+                    example: Aut dolor facere.
             description: Service unavailable error response
             example:
-                code: Nisi quae.
-                message: Corrupti ad tempora.
+                code: Ex neque.
+                message: Nulla voluptate laboriosam.
             required:
                 - code
                 - message
@@ -2462,7 +2508,7 @@ components:
                 nps_value:
                     type: number
                     description: NPS value for this committee
-                    example: 0.7945856337682694
+                    example: 0.6317792202575874
                     format: double
                 project_name:
                     type: string
@@ -2479,23 +2525,23 @@ components:
                 total_recipients:
                     type: integer
                     description: Total recipients for this committee
-                    example: 5606323419479558305
+                    example: 7596396656930074937
                     format: int64
                 total_responses:
                     type: integer
                     description: Total responses for this committee
-                    example: 8106120907574553606
+                    example: 3955459488569655565
                     format: int64
             description: Survey committee details
             example:
                 committee_name: Technical Steering Committee
                 committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                nps_value: 0.9977990945602307
+                nps_value: 0.8299335620241405
                 project_name: Kubernetes
                 project_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
                 survey_url: https://surveymonkey.com/r/abc123
-                total_recipients: 629541204528488956
-                total_responses: 8636070065123869937
+                total_recipients: 6279934015875185213
+                total_responses: 1270436222167394142
         SurveyQuestionAnswer:
             type: object
             properties:
@@ -2534,10 +2580,6 @@ components:
                       text: Strongly agree
                     - choice_id: c-001
                       text: Strongly agree
-                    - choice_id: c-001
-                      text: Strongly agree
-                    - choice_id: c-001
-                      text: Strongly agree
                 question_family: rating
                 question_id: q-001
                 question_subtype: ranking
@@ -2554,7 +2596,7 @@ components:
                 created_at:
                     type: string
                     description: When the response record was created (RFC3339)
-                    example: "2007-05-17T12:31:21Z"
+                    example: "1976-04-25T06:31:55Z"
                     format: date-time
                 email:
                     type: string
@@ -2580,7 +2622,7 @@ components:
                 last_received_time:
                     type: string
                     description: Last time a survey email was received (RFC3339)
-                    example: "2013-03-27T11:28:28Z"
+                    example: "1985-01-07T18:15:20Z"
                     format: date-time
                 membership_tier:
                     type: string
@@ -2603,7 +2645,7 @@ components:
                 response_datetime:
                     type: string
                     description: When the recipient submitted their response (RFC3339)
-                    example: "1970-08-16T15:31:59Z"
+                    example: "1996-12-09T16:51:19Z"
                     format: date-time
                 response_status:
                     type: string
@@ -2623,7 +2665,7 @@ components:
                 ses_bounce_diagnostic_code:
                     type: string
                     description: SES bounce diagnostic code
-                    example: Ut ut illo magnam sapiente.
+                    example: Ad tempora quo.
                 ses_bounce_subtype:
                     type: string
                     description: SES bounce subtype
@@ -2635,7 +2677,7 @@ components:
                 ses_complaint_date:
                     type: string
                     description: When the SES complaint was filed (RFC3339)
-                    example: "1997-04-07T05:10:22Z"
+                    example: "1986-09-20T10:33:10Z"
                     format: date-time
                 ses_complaint_exists:
                     type: boolean
@@ -2644,7 +2686,7 @@ components:
                 ses_complaint_type:
                     type: string
                     description: SES complaint type
-                    example: Laudantium quibusdam eum eum omnis quia maiores.
+                    example: Ut omnis esse velit in totam.
                 ses_delivery_successful:
                     type: boolean
                     description: Whether SES delivery succeeded
@@ -2652,25 +2694,25 @@ components:
                 ses_email_opened:
                     type: boolean
                     description: Whether the recipient opened the survey email
-                    example: true
+                    example: false
                 ses_email_opened_last_time:
                     type: string
                     description: Last time the email was opened (RFC3339)
-                    example: "1974-01-03T20:14:05Z"
+                    example: "2014-03-19T12:13:32Z"
                     format: date-time
                 ses_link_clicked:
                     type: boolean
                     description: Whether the recipient clicked the survey link
-                    example: true
+                    example: false
                 ses_link_clicked_last_time:
                     type: string
                     description: Last time the survey link was clicked (RFC3339)
-                    example: "2014-10-05T22:36:09Z"
+                    example: "1981-07-21T03:08:40Z"
                     format: date-time
                 ses_message_id:
                     type: string
                     description: SES message identifier
-                    example: Nihil nesciunt tempore est consequatur est.
+                    example: Nisi quae.
                 survey_link:
                     type: string
                     description: Personal survey link for this recipient
@@ -2688,15 +2730,6 @@ components:
                               text: Strongly agree
                             - choice_id: c-001
                               text: Strongly agree
-                          question_family: rating
-                          question_id: q-001
-                          question_subtype: ranking
-                          question_text: How satisfied are you with the project governance?
-                        - answers:
-                            - choice_id: c-001
-                              text: Strongly agree
-                            - choice_id: c-001
-                              text: Strongly agree
                             - choice_id: c-001
                               text: Strongly agree
                           question_family: rating
@@ -2704,6 +2737,21 @@ components:
                           question_subtype: ranking
                           question_text: How satisfied are you with the project governance?
                         - answers:
+                            - choice_id: c-001
+                              text: Strongly agree
+                            - choice_id: c-001
+                              text: Strongly agree
+                            - choice_id: c-001
+                              text: Strongly agree
+                            - choice_id: c-001
+                              text: Strongly agree
+                          question_family: rating
+                          question_id: q-001
+                          question_subtype: ranking
+                          question_text: How satisfied are you with the project governance?
+                        - answers:
+                            - choice_id: c-001
+                              text: Strongly agree
                             - choice_id: c-001
                               text: Strongly agree
                             - choice_id: c-001
@@ -2733,13 +2781,13 @@ components:
             description: Individual survey response submitted by a recipient
             example:
                 committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                created_at: "1972-06-26T22:22:09Z"
+                created_at: "2005-06-18T20:12:28Z"
                 email: john.doe@example.com
                 first_name: John
                 id: cba14f40-1636-11ec-9621-0242ac130002
                 job_title: Principal Engineer
                 last_name: Doe
-                last_received_time: "2007-10-04T08:17:08Z"
+                last_received_time: "2011-05-13T18:54:46Z"
                 membership_tier: Platinum
                 nps_value: 9
                 num_automated_reminders_received: 2
@@ -2749,21 +2797,21 @@ components:
                 project:
                     name: Kubernetes
                     uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                response_datetime: "1998-11-13T01:14:38Z"
+                response_datetime: "2007-11-27T18:09:25Z"
                 response_status: Responded
                 role: Voting Rep
-                ses_bounce_diagnostic_code: Modi vero aliquam tempora non ratione dolorem.
+                ses_bounce_diagnostic_code: Recusandae nihil nesciunt.
                 ses_bounce_subtype: NoEmail
                 ses_bounce_type: Permanent
-                ses_complaint_date: "2013-10-31T08:31:36Z"
+                ses_complaint_date: "1979-07-27T13:48:38Z"
                 ses_complaint_exists: true
-                ses_complaint_type: Enim illum enim.
-                ses_delivery_successful: true
+                ses_complaint_type: Consequatur est neque culpa ut ut.
+                ses_delivery_successful: false
                 ses_email_opened: false
-                ses_email_opened_last_time: "1997-03-11T15:44:43Z"
+                ses_email_opened_last_time: "2014-03-27T18:16:55Z"
                 ses_link_clicked: false
-                ses_link_clicked_last_time: "1982-10-13T17:26:06Z"
-                ses_message_id: Unde et error cumque sit.
+                ses_link_clicked_last_time: "1999-09-13T01:41:27Z"
+                ses_message_id: Sit a.
                 survey_link: https://surveymonkey.com/r/abc123
                 survey_monkey_question_answers:
                     - answers:
@@ -2773,6 +2821,21 @@ components:
                           text: Strongly agree
                         - choice_id: c-001
                           text: Strongly agree
+                        - choice_id: c-001
+                          text: Strongly agree
+                      question_family: rating
+                      question_id: q-001
+                      question_subtype: ranking
+                      question_text: How satisfied are you with the project governance?
+                    - answers:
+                        - choice_id: c-001
+                          text: Strongly agree
+                        - choice_id: c-001
+                          text: Strongly agree
+                        - choice_id: c-001
+                          text: Strongly agree
+                        - choice_id: c-001
+                          text: Strongly agree
                       question_family: rating
                       question_id: q-001
                       question_subtype: ranking
@@ -2784,11 +2847,15 @@ components:
                           text: Strongly agree
                         - choice_id: c-001
                           text: Strongly agree
+                        - choice_id: c-001
+                          text: Strongly agree
                       question_family: rating
                       question_id: q-001
                       question_subtype: ranking
                       question_text: How satisfied are you with the project governance?
                     - answers:
+                        - choice_id: c-001
+                          text: Strongly agree
                         - choice_id: c-001
                           text: Strongly agree
                         - choice_id: c-001
@@ -2898,7 +2965,7 @@ components:
                     type: array
                     items:
                         type: string
-                        example: Ut necessitatibus qui.
+                        example: Ipsum vitae quia dolore corporis delectus saepe.
                     description: Array of committee IDs to send survey to
                     example:
                         - com-123
@@ -2993,7 +3060,7 @@ components:
                 committee_category:
                     type: string
                     description: Committee category
-                    example: Voluptates unde non soluta quo qui voluptatem.
+                    example: Odio non.
                 committee_voting_enabled:
                     type: boolean
                     description: Committee voting enabled
@@ -3039,36 +3106,36 @@ components:
                 created_at:
                     type: string
                     description: Creation timestamp
-                    example: "1988-05-12T03:45:43Z"
+                    example: "2010-08-18T19:32:29Z"
                     format: date-time
                 creator_id:
                     type: string
                     description: Creator's user ID
-                    example: Voluptatum corporis harum dolores sint dignissimos.
+                    example: Esse unde cupiditate laboriosam blanditiis est quisquam.
                 creator_name:
                     type: string
                     description: Creator's full name
-                    example: Rerum alias hic sed et aut.
+                    example: Ipsa qui.
                 creator_username:
                     type: string
                     description: Creator's username
-                    example: Repudiandae veritatis voluptatem consequuntur nostrum velit.
+                    example: Reprehenderit culpa aut nihil iste.
                 email_body:
                     type: string
                     description: Email body HTML
-                    example: Quam architecto nihil quidem nobis velit temporibus.
+                    example: Voluptates in et ullam consectetur maxime.
                 email_body_text:
                     type: string
                     description: Email body plain text
-                    example: Rerum dolor consectetur ducimus debitis.
+                    example: Dicta quis temporibus.
                 email_subject:
                     type: string
                     description: Email subject line
-                    example: Quae est.
+                    example: Id deleniti autem doloribus rem.
                 is_nps_survey:
                     type: boolean
                     description: Whether this is an NPS survey
-                    example: true
+                    example: false
                 is_project_survey:
                     type: boolean
                     description: Whether project-level or global-level survey
@@ -3076,51 +3143,51 @@ components:
                 last_modified_at:
                     type: string
                     description: Last modification timestamp
-                    example: "1979-03-06T00:19:34Z"
+                    example: "1989-10-15T04:42:27Z"
                     format: date-time
                 last_modified_by:
                     type: string
                     description: User ID of last modifier
-                    example: Quia dolorem quam voluptate sed.
+                    example: Tempore occaecati ut explicabo ullam.
                 latest_automated_reminder_sent_at:
                     type: string
                     description: Latest automated reminder sent date
-                    example: "1998-07-08T12:20:04Z"
+                    example: "1982-08-12T21:08:01Z"
                     format: date-time
                 next_automated_reminder_at:
                     type: string
                     description: Next automated reminder date
-                    example: "1973-04-23T00:36:15Z"
+                    example: "1970-12-29T10:25:22Z"
                     format: date-time
                 nps_value:
                     type: number
                     description: NPS value
-                    example: 0.9744121294013963
+                    example: 0.6144772075877396
                     format: double
                 num_automated_reminders_sent:
                     type: integer
                     description: Number of automated reminders sent
-                    example: 8006383030086001203
+                    example: 4196347879693088810
                     format: int64
                 num_automated_reminders_to_send:
                     type: integer
                     description: Number of automated reminders to send
-                    example: 334746699110937062
+                    example: 3837085989310817773
                     format: int64
                 num_detractors:
                     type: integer
                     description: Number of detractors
-                    example: 6903662142906849561
+                    example: 6334930941210685040
                     format: int64
                 num_passives:
                     type: integer
                     description: Number of passives
-                    example: 4948820693822762297
+                    example: 7078761400695396731
                     format: int64
                 num_promoters:
                     type: integer
                     description: Number of promoters
-                    example: 5909350386004870873
+                    example: 4425109415673735129
                     format: int64
                 response_status:
                     type: string
@@ -3137,25 +3204,25 @@ components:
                 stage_filter:
                     type: string
                     description: Project stage filter
-                    example: Incidunt rerum labore tenetur excepturi qui vitae.
+                    example: Id soluta illo.
                 survey_cutoff_date:
                     type: string
                     description: Survey cutoff date
-                    example: "1990-12-25T16:13:20Z"
+                    example: "2006-09-21T13:30:05Z"
                     format: date-time
                 survey_monkey_id:
                     type: string
                     description: SurveyMonkey survey ID
-                    example: Ullam rem amet minus cupiditate quam in.
+                    example: Fuga maxime eveniet velit sed rerum et.
                 survey_reminder_rate_days:
                     type: integer
                     description: Days between reminder emails
-                    example: 1791386665646684483
+                    example: 4266170113014398028
                     format: int64
                 survey_send_date:
                     type: string
                     description: Survey send date
-                    example: "1999-05-26T22:46:31Z"
+                    example: "2010-05-13T22:29:33Z"
                     format: date-time
                 survey_status:
                     type: string
@@ -3169,25 +3236,25 @@ components:
                 survey_title:
                     type: string
                     description: Survey title
-                    example: Recusandae officia rem officiis vero non.
+                    example: Quisquam et.
                 survey_url:
                     type: string
                     description: Survey URL
-                    example: Cupiditate nemo quasi praesentium reiciendis repudiandae ratione.
+                    example: Nemo amet est.
                 total_bounced_emails:
                     type: integer
                     description: Number of bounced emails
-                    example: 7438804683577849185
+                    example: 1734877812273320387
                     format: int64
                 total_recipients:
                     type: integer
                     description: Total number of recipients
-                    example: 2203244473551503728
+                    example: 8824315189014099608
                     format: int64
                 total_responses:
                     type: integer
                     description: Total number of responses
-                    example: 7434910400221329078
+                    example: 3890952041885710765
                     format: int64
                 uid:
                     type: string
@@ -3195,7 +3262,7 @@ components:
                     example: 4e8165a9-9b29-4506-b093-ab0a4aae9b84
             description: Scheduled survey details
             example:
-                committee_category: Temporibus est architecto.
+                committee_category: Quo consequatur totam distinctio praesentium.
                 committee_voting_enabled: false
                 committees:
                     - committee_name: Technical Steering Committee
@@ -3230,38 +3297,38 @@ components:
                       survey_url: https://surveymonkey.com/r/abc123
                       total_recipients: 2315858510787901347
                       total_responses: 4319941305328081628
-                created_at: "1985-07-25T06:45:43Z"
-                creator_id: Modi et voluptate.
-                creator_name: Maxime sapiente cumque quis.
-                creator_username: Maiores rerum.
-                email_body: Et enim pariatur omnis.
-                email_body_text: Quia in dolores.
-                email_subject: Provident debitis architecto qui.
-                is_nps_survey: true
-                is_project_survey: true
-                last_modified_at: "2012-09-24T06:45:53Z"
-                last_modified_by: Esse neque optio sit non.
-                latest_automated_reminder_sent_at: "2000-07-31T09:25:16Z"
-                next_automated_reminder_at: "1994-07-10T23:50:58Z"
-                nps_value: 0.8674860322946686
-                num_automated_reminders_sent: 1655793780689029501
-                num_automated_reminders_to_send: 6466894607766453442
-                num_detractors: 7770332772257242203
-                num_passives: 7602205579326120561
-                num_promoters: 6007958439388812385
+                created_at: "1985-10-01T22:58:04Z"
+                creator_id: Voluptas dolorum ratione.
+                creator_name: Pariatur eum asperiores deserunt ut.
+                creator_username: Est sed numquam consequatur temporibus consequatur labore.
+                email_body: Dicta laudantium accusamus voluptatem fugiat.
+                email_body_text: Adipisci qui aperiam ut eaque esse.
+                email_subject: Soluta alias.
+                is_nps_survey: false
+                is_project_survey: false
+                last_modified_at: "2002-06-15T06:23:53Z"
+                last_modified_by: Et iusto id.
+                latest_automated_reminder_sent_at: "2007-01-18T06:15:54Z"
+                next_automated_reminder_at: "1999-03-18T02:34:28Z"
+                nps_value: 0.5960688837305895
+                num_automated_reminders_sent: 1192636052973828928
+                num_automated_reminders_to_send: 7507843994880586879
+                num_detractors: 6926117469508350105
+                num_passives: 845389800712443071
+                num_promoters: 7910036014851948968
                 response_status: scheduled
                 send_immediately: false
-                stage_filter: Quia et quia dolores assumenda a.
-                survey_cutoff_date: "1983-05-12T19:42:46Z"
-                survey_monkey_id: Doloremque beatae necessitatibus.
-                survey_reminder_rate_days: 8294349557424310571
-                survey_send_date: "1983-12-15T22:16:38Z"
+                stage_filter: Accusamus labore illum quo.
+                survey_cutoff_date: "1974-09-19T17:43:27Z"
+                survey_monkey_id: Dolorum facilis tempore voluptate aspernatur ea.
+                survey_reminder_rate_days: 514590999722257197
+                survey_send_date: "2012-05-05T09:47:01Z"
                 survey_status: scheduled
-                survey_title: Praesentium architecto nostrum aut vel odio.
-                survey_url: Sunt dolorum.
-                total_bounced_emails: 6649652366166210536
-                total_recipients: 4873107143784286969
-                total_responses: 2873947130124236999
+                survey_title: Dolores enim doloremque corrupti.
+                survey_url: Aut nam ea.
+                total_bounced_emails: 4021344927436584861
+                total_recipients: 8980382411235984386
+                total_responses: 2439354897652821996
                 uid: 4e8165a9-9b29-4506-b093-ab0a4aae9b84
             required:
                 - uid
@@ -3300,15 +3367,15 @@ components:
                 code:
                     type: string
                     description: HTTP status code
-                    example: Quia sunt.
+                    example: Quo omnis dignissimos cumque.
                 message:
                     type: string
                     description: Error message
-                    example: Omnis esse velit in totam excepturi et.
+                    example: Assumenda at qui consequuntur at eligendi.
             description: Unauthorized error response
             example:
-                code: Dolores rerum est fugiat nesciunt dolores.
-                message: Tenetur eos id excepturi.
+                code: Beatae aut.
+                message: Tempore quia libero neque ipsam.
             required:
                 - code
                 - message
@@ -3322,70 +3389,70 @@ components:
                 committee_voting_enabled:
                     type: boolean
                     description: Whether committee voting is enabled
-                    example: true
+                    example: false
                 creator_id:
                     type: string
                     description: Ignored. The modifier is the authenticated user.
-                    example: Aspernatur non aspernatur porro ut voluptatem.
+                    example: Omnis sint quas eligendi unde nesciunt.
                 email_body:
                     type: string
                     description: Email body HTML content
-                    example: Dignissimos itaque laboriosam voluptas.
+                    example: Et a.
                 email_body_text:
                     type: string
                     description: Email body plain text content
-                    example: Maiores vel.
+                    example: Autem sint nemo.
                 email_subject:
                     type: string
                     description: Email subject line
-                    example: Exercitationem minus placeat eaque molestiae totam qui.
+                    example: Alias numquam qui reprehenderit dolore rerum optio.
                 survey_cutoff_date:
                     type: string
                     description: Survey cutoff/end date (RFC3339 format)
-                    example: Et quas harum.
+                    example: Ut est repellendus quis perspiciatis magnam.
                 survey_reminder_rate_days:
                     type: integer
                     description: Days between automatic reminder emails (0 = no reminders)
-                    example: 736785105495977595
+                    example: 2965959185867358987
                     format: int64
                 survey_send_date:
                     type: string
                     description: Date to send the survey (RFC3339 format)
-                    example: Et ea nihil qui.
+                    example: Aut voluptatum necessitatibus et laboriosam nostrum nihil.
                 survey_title:
                     type: string
                     description: Survey title
-                    example: Rerum ut.
+                    example: Sint atque corporis dolores reiciendis.
             example:
                 committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
                 committee_voting_enabled: false
-                creator_id: Non consequatur et qui qui ut.
-                email_body: Voluptatem recusandae et laborum dignissimos quaerat aut.
-                email_body_text: Et doloremque magni.
-                email_subject: Omnis vero quia exercitationem aut autem non.
-                survey_cutoff_date: Dolorem est sed eum magni cupiditate et.
-                survey_reminder_rate_days: 7668168546574059745
-                survey_send_date: Ut ea sunt dolor iste maiores tempora.
-                survey_title: Nihil rem expedita iusto culpa ratione quia.
+                creator_id: Molestiae quis.
+                email_body: Tempora non.
+                email_body_text: Dolorem accusantium.
+                email_subject: Sit illo sapiente modi vero.
+                survey_cutoff_date: Nesciunt unde et.
+                survey_reminder_rate_days: 8030552981107395191
+                survey_send_date: Id occaecati qui perferendis.
+                survey_title: Repellendus est id eum quia iusto.
         UserEmail:
             type: object
             properties:
                 email_address:
                     type: string
                     description: Email address
-                    example: Voluptas et ea.
+                    example: Architecto qui vitae et enim pariatur omnis.
                 id:
                     type: string
                     description: Email ID
-                    example: Quisquam natus saepe debitis id.
+                    example: Itaque laborum provident.
                 is_primary:
                     type: boolean
                     description: Whether this is the primary email
                     example: false
             description: User email information
             example:
-                email_address: Molestiae accusamus impedit.
-                id: Minus illum et minima tempora animi repudiandae.
+                email_address: Temporibus est architecto.
+                id: In dolores.
                 is_primary: true
         ValidateEmailRequestBody:
             type: object
@@ -3393,14 +3460,14 @@ components:
                 body:
                     type: string
                     description: Email body template
-                    example: Id sed voluptas mollitia.
+                    example: Eum perspiciatis eos aut adipisci voluptatibus.
                 subject:
                     type: string
                     description: Email subject template
-                    example: Aperiam velit sint aspernatur.
+                    example: Nemo et iusto et dolores itaque et.
             example:
-                body: Eaque dolorem excepturi.
-                subject: Distinctio rerum.
+                body: Vel est eligendi consequatur est et.
+                subject: Et harum.
         ValidateEmailResult:
             type: object
             properties:

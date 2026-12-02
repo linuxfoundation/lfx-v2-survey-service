@@ -92,7 +92,7 @@ func BuildGetSurveyPayload(surveyGetSurveySurveyUID string, surveyGetSurveyProje
 
 // BuildUpdateSurveyPayload builds the payload for the survey update_survey
 // endpoint from CLI flags.
-func BuildUpdateSurveyPayload(surveyUpdateSurveyBody string, surveyUpdateSurveySurveyUID string, surveyUpdateSurveyToken string) (*survey.UpdateSurveyPayload, error) {
+func BuildUpdateSurveyPayload(surveyUpdateSurveyBody string, surveyUpdateSurveySurveyUID string, surveyUpdateSurveyIfMatch string, surveyUpdateSurveyToken string) (*survey.UpdateSurveyPayload, error) {
 	var err error
 	var body UpdateSurveyRequestBody
 	{
@@ -104,6 +104,12 @@ func BuildUpdateSurveyPayload(surveyUpdateSurveyBody string, surveyUpdateSurveyS
 	var surveyUID string
 	{
 		surveyUID = surveyUpdateSurveySurveyUID
+	}
+	var ifMatch *string
+	{
+		if surveyUpdateSurveyIfMatch != "" {
+			ifMatch = &surveyUpdateSurveyIfMatch
+		}
 	}
 	var token *string
 	{
@@ -124,6 +130,7 @@ func BuildUpdateSurveyPayload(surveyUpdateSurveyBody string, surveyUpdateSurveyS
 		CommitteeVotingEnabled: body.CommitteeVotingEnabled,
 	}
 	v.SurveyUID = surveyUID
+	v.IfMatch = ifMatch
 	v.Token = token
 
 	return v, nil
@@ -344,7 +351,7 @@ func BuildCreateExclusionPayload(surveyCreateExclusionBody string, surveyCreateE
 	{
 		err = json.Unmarshal([]byte(surveyCreateExclusionBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"committee_uid\": \"Asperiores at dicta iusto adipisci est est.\",\n      \"email\": \"Repellendus modi illo voluptatem ab possimus.\",\n      \"global_exclusion\": \"Soluta facilis rerum exercitationem.\",\n      \"survey_uid\": \"Incidunt libero quo voluptates accusamus omnis saepe.\",\n      \"user_id\": \"Dolorem voluptatum ab accusantium magni nesciunt deleniti.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"committee_uid\": \"Beatae omnis explicabo sunt qui dolores laborum.\",\n      \"email\": \"Officiis hic quis.\",\n      \"global_exclusion\": \"Vero quia corporis ut.\",\n      \"survey_uid\": \"Voluptas repellat hic atque aut.\",\n      \"user_id\": \"Enim omnis ad.\"\n   }'")
 		}
 	}
 	var token *string
@@ -373,7 +380,7 @@ func BuildDeleteExclusionPayload(surveyDeleteExclusionBody string, surveyDeleteE
 	{
 		err = json.Unmarshal([]byte(surveyDeleteExclusionBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"committee_uid\": \"Reprehenderit et iure architecto numquam rerum.\",\n      \"email\": \"Aut autem omnis.\",\n      \"global_exclusion\": \"Quis quis quos.\",\n      \"survey_uid\": \"Harum error quis ea quos dicta odio.\",\n      \"user_id\": \"Distinctio id nihil dolores laboriosam.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"committee_uid\": \"Incidunt veritatis molestiae molestiae temporibus rerum.\",\n      \"email\": \"Nostrum voluptatem.\",\n      \"global_exclusion\": \"Laborum impedit sed minima molestiae.\",\n      \"survey_uid\": \"Consectetur modi quisquam non a omnis.\",\n      \"user_id\": \"At omnis.\"\n   }'")
 		}
 	}
 	var token *string
@@ -526,7 +533,7 @@ func BuildValidateEmailPayload(surveyValidateEmailBody string, surveyValidateEma
 	{
 		err = json.Unmarshal([]byte(surveyValidateEmailBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"body\": \"Voluptatum et qui voluptatum eveniet ipsam corrupti.\",\n      \"subject\": \"Autem eum vero id quod.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"body\": \"Quibusdam minima ut quis dolore incidunt velit.\",\n      \"subject\": \"Velit eum consectetur inventore.\"\n   }'")
 		}
 	}
 	var token *string

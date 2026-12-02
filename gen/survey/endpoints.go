@@ -147,7 +147,7 @@ func NewUpdateSurveyEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endp
 		if err != nil {
 			return nil, err
 		}
-		return s.UpdateSurvey(ctx, p)
+		return nil, s.UpdateSurvey(ctx, p)
 	}
 }
 

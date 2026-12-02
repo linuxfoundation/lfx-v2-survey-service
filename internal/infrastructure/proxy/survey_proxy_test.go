@@ -6,6 +6,7 @@ package proxy
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -188,7 +189,7 @@ func TestSurveyOperations(t *testing.T) {
 		{
 			name: "UpdateSurvey",
 			call: func(c *Client) (any, error) {
-				return result(c.UpdateSurvey(ctx, "survey-1", &itx.UpdateSurveyRequest{
+				return noResult(c.UpdateSurvey(ctx, "survey-1", &itx.UpdateSurveyRequest{
 					SurveyTitle: str("Renamed"),
 					Committees:  []string{"committee-2"},
 				}))
@@ -196,8 +197,6 @@ func TestSurveyOperations(t *testing.T) {
 			method:   http.MethodPut,
 			path:     "/v2/surveys/survey-1/schedule",
 			wantBody: `{"survey_title":"Renamed","committees":["committee-2"]}`,
-			respBody: scheduled,
-			check:    checkScheduled,
 		},
 		{
 			name: "DeleteSurvey",
@@ -334,5 +333,90 @@ func TestSurveyOperations(t *testing.T) {
 			respBody:   `{"body":"<p>Hi Alice</p>","subject":"Survey"}`,
 			wantResult: &itx.ValidateEmailResponse{Body: "<p>Hi Alice</p>", Subject: "Survey"},
 		},
+	})
+}
+
+// ─── GetSurvey / UpdateSurvey: ETag and If-Match ─────────────────────────────
+
+func TestGetSurvey_ReturnsTheETagHeader(t *testing.T) {
+	serve := func(etag string) *httptest.Server {
+		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if etag != "" {
+				w.Header().Set("ETag", etag)
+			}
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"id":"survey-1","survey_status":"scheduled"}`))
+		}))
+	}
+
+	t.Run("the ETag response header is set on the result", func(t *testing.T) {
+		srv := serve(`"4"`)
+		defer srv.Close()
+
+		got, err := testClient(srv).GetSurvey(context.Background(), "survey-1", nil)
+
+		require.NoError(t, err)
+		assert.Equal(t, "survey-1", got.ID)
+		assert.Equal(t, `"4"`, got.ETag)
+	})
+
+	t.Run("a response without an ETag header leaves it empty", func(t *testing.T) {
+		srv := serve("")
+		defer srv.Close()
+
+		got, err := testClient(srv).GetSurvey(context.Background(), "survey-1", nil)
+
+		require.NoError(t, err)
+		assert.Empty(t, got.ETag)
+	})
+}
+
+func TestUpdateSurvey_IfMatch(t *testing.T) {
+	title := "Renamed"
+
+	t.Run("sends the revision as an If-Match header and not in the body", func(t *testing.T) {
+		var gotIfMatch string
+		var gotBody []byte
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			gotIfMatch = r.Header.Get("If-Match")
+			gotBody, _ = io.ReadAll(r.Body)
+			w.WriteHeader(http.StatusNoContent)
+		}))
+		defer srv.Close()
+
+		err := testClient(srv).UpdateSurvey(context.Background(), "survey-1", &itx.UpdateSurveyRequest{SurveyTitle: &title, IfMatch: `"3"`})
+
+		require.NoError(t, err)
+		assert.Equal(t, `"3"`, gotIfMatch)
+		assert.JSONEq(t, `{"survey_title":"Renamed"}`, string(gotBody))
+	})
+
+	t.Run("sends no If-Match header when none is set", func(t *testing.T) {
+		var headers http.Header
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			headers = r.Header.Clone()
+			w.WriteHeader(http.StatusNoContent)
+		}))
+		defer srv.Close()
+
+		err := testClient(srv).UpdateSurvey(context.Background(), "survey-1", &itx.UpdateSurveyRequest{SurveyTitle: &title})
+
+		require.NoError(t, err)
+		assert.NotContains(t, headers, "If-Match")
+	})
+
+	t.Run("a stale If-Match rejected by ITX maps to PreconditionFailed", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusPreconditionFailed)
+			_, _ = w.Write([]byte(`{"code":"412","message":"survey has been modified since it was read; fetch it again and retry"}`))
+		}))
+		defer srv.Close()
+
+		err := testClient(srv).UpdateSurvey(context.Background(), "survey-1", &itx.UpdateSurveyRequest{IfMatch: `"2"`})
+
+		var domErr *domain.DomainError
+		require.True(t, errors.As(err, &domErr), "expected *domain.DomainError, got %T", err)
+		assert.Equal(t, domain.ErrorTypePreconditionFailed, domErr.Type)
+		assert.Equal(t, "survey has been modified since it was read; fetch it again and retry", domErr.Message)
 	})
 }

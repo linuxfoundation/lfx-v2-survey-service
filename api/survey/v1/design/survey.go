@@ -115,13 +115,20 @@ var _ = Service("survey", func() {
 			Required("survey_uid")
 		})
 
-		Result(SurveyScheduleResult)
+		Result(func() {
+			Attribute("survey", SurveyScheduleResult)
+			EtagAttribute()
+			Required("survey")
+		})
 
 		HTTP(func() {
 			GET("/surveys/{survey_uid}")
 			Param("project_uid")
 			Param("project_uids")
-			Response(StatusOK)
+			Response(StatusOK, func() {
+				Body("survey")
+				Header("etag:ETag")
+			})
 			Response("BadRequest", StatusBadRequest)
 			Response("Unauthorized", StatusUnauthorized)
 			Response("Forbidden", StatusForbidden)
@@ -132,15 +139,24 @@ var _ = Service("survey", func() {
 	})
 
 	Method("update_survey", func() {
-		Description("Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'")
+		Description("Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'. " +
+			"This is a partial update: fields that are omitted or empty are left unchanged, with two exceptions inherited from ITX. " +
+			"Omitting survey_reminder_rate_days sets it to 0 (no reminders), and committee_voting_enabled can only be changed to true. " +
+			"The request must carry an If-Match header with the ETag returned by GET /surveys/{survey_uid}; it is rejected with " +
+			"428 when missing and 412 when the survey changed since that ETag was read. " +
+			"A successful update returns 204 No Content; read the survey again for its new ETag before updating it again.")
 
 		Security(JWTAuth, func() {
 			Scope("manage:projects")
 			Scope("manage:surveys")
 		})
 
+		Error("PreconditionFailed", PreconditionFailedError, "Precondition failed")
+		Error("PreconditionRequired", PreconditionRequiredError, "Precondition required")
+
 		Payload(func() {
 			BearerTokenAttribute()
+			IfMatchAttribute()
 
 			Attribute("survey_uid", String, "Survey identifier", func() {
 				Example("b03cdbaf-53b1-4d47-bc04-dd7e459dd309")
@@ -161,16 +177,17 @@ var _ = Service("survey", func() {
 			Required("survey_uid")
 		})
 
-		Result(SurveyScheduleResult)
-
 		HTTP(func() {
 			PUT("/surveys/{survey_uid}")
-			Response(StatusOK)
+			Header("if_match:If-Match")
+			Response(StatusNoContent)
 			Response("BadRequest", StatusBadRequest)
 			Response("Unauthorized", StatusUnauthorized)
 			Response("Forbidden", StatusForbidden)
 			Response("NotFound", StatusNotFound)
 			Response("Conflict", StatusConflict)
+			Response("PreconditionFailed", StatusPreconditionFailed)
+			Response("PreconditionRequired", StatusPreconditionRequired)
 			Response("InternalServerError", StatusInternalServerError)
 			Response("ServiceUnavailable", StatusServiceUnavailable)
 		})

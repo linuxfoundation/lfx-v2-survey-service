@@ -284,7 +284,14 @@ func DecodeGetSurveyResponse(decoder func(*http.Response) goahttp.Decoder, resto
 			if err != nil {
 				return nil, goahttp.ErrValidationError("survey", "get_survey", err)
 			}
-			res := NewGetSurveySurveyScheduleResultOK(&body)
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			res := NewGetSurveyResultOK(&body, etag)
 			return res, nil
 		case http.StatusBadRequest:
 			var (
@@ -410,6 +417,10 @@ func EncodeUpdateSurveyRequest(encoder func(*http.Request) goahttp.Encoder) func
 		if !ok {
 			return goahttp.ErrInvalidType("survey", "update_survey", "*survey.UpdateSurveyPayload", v)
 		}
+		if p.IfMatch != nil {
+			head := *p.IfMatch
+			req.Header.Set("If-Match", head)
+		}
 		if p.Token != nil {
 			head := *p.Token
 			if !strings.Contains(head, " ") {
@@ -435,6 +446,8 @@ func EncodeUpdateSurveyRequest(encoder func(*http.Request) goahttp.Encoder) func
 //   - "Forbidden" (type *survey.ForbiddenError): http.StatusForbidden
 //   - "InternalServerError" (type *survey.InternalServerError): http.StatusInternalServerError
 //   - "NotFound" (type *survey.NotFoundError): http.StatusNotFound
+//   - "PreconditionFailed" (type *survey.PreconditionFailedError): http.StatusPreconditionFailed
+//   - "PreconditionRequired" (type *survey.PreconditionRequiredError): http.StatusPreconditionRequired
 //   - "ServiceUnavailable" (type *survey.ServiceUnavailableError): http.StatusServiceUnavailable
 //   - "Unauthorized" (type *survey.UnauthorizedError): http.StatusUnauthorized
 //   - error: internal error
@@ -453,21 +466,8 @@ func DecodeUpdateSurveyResponse(decoder func(*http.Response) goahttp.Decoder, re
 			defer resp.Body.Close()
 		}
 		switch resp.StatusCode {
-		case http.StatusOK:
-			var (
-				body UpdateSurveyResponseBody
-				err  error
-			)
-			err = decoder(resp).Decode(&body)
-			if err != nil {
-				return nil, goahttp.ErrDecodingError("survey", "update_survey", err)
-			}
-			err = ValidateUpdateSurveyResponseBody(&body)
-			if err != nil {
-				return nil, goahttp.ErrValidationError("survey", "update_survey", err)
-			}
-			res := NewUpdateSurveySurveyScheduleResultOK(&body)
-			return res, nil
+		case http.StatusNoContent:
+			return nil, nil
 		case http.StatusBadRequest:
 			var (
 				body UpdateSurveyBadRequestResponseBody
@@ -538,6 +538,34 @@ func DecodeUpdateSurveyResponse(decoder func(*http.Response) goahttp.Decoder, re
 				return nil, goahttp.ErrValidationError("survey", "update_survey", err)
 			}
 			return nil, NewUpdateSurveyNotFound(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateSurveyPreconditionFailedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("survey", "update_survey", err)
+			}
+			err = ValidateUpdateSurveyPreconditionFailedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("survey", "update_survey", err)
+			}
+			return nil, NewUpdateSurveyPreconditionFailed(&body)
+		case http.StatusPreconditionRequired:
+			var (
+				body UpdateSurveyPreconditionRequiredResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("survey", "update_survey", err)
+			}
+			err = ValidateUpdateSurveyPreconditionRequiredResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("survey", "update_survey", err)
+			}
+			return nil, NewUpdateSurveyPreconditionRequired(&body)
 		case http.StatusServiceUnavailable:
 			var (
 				body UpdateSurveyServiceUnavailableResponseBody

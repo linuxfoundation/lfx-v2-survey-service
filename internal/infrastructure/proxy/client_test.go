@@ -178,6 +178,86 @@ func TestDoJSON_BadResponseJSONReturnsInternalError(t *testing.T) {
 	}
 }
 
+func TestDoJSON_EmptyBodyIsStillAnError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+
+	_, err := doJSON[testPayload](context.Background(), testClient(srv), http.MethodGet, srv.URL+"/test", nil)
+
+	requireDomainError(t, err, domain.ErrorTypeInternal)
+}
+
+// ─── doJSONWithHeaders ───────────────────────────────────────────────────────
+
+func TestDoJSONWithHeaders_SendsRequestHeadersAndReturnsResponseHeaders(t *testing.T) {
+	var gotIfMatch, gotScope string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotIfMatch = r.Header.Get("If-Match")
+		gotScope = r.Header.Get("x-scope")
+		w.Header().Set("ETag", `"7"`)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"value":"ok"}`))
+	}))
+	defer srv.Close()
+
+	got, header, err := doJSONWithHeaders[testPayload](context.Background(), testClient(srv), http.MethodGet, srv.URL+"/test", nil,
+		map[string]string{"If-Match": `"6"`})
+
+	require.NoError(t, err)
+	assert.Equal(t, "ok", got.Value)
+	assert.Equal(t, `"7"`, header.Get("ETag"))
+	assert.Equal(t, `"6"`, gotIfMatch)
+	assert.Equal(t, "manage:surveys", gotScope, "the ITX scope header is still sent")
+}
+
+func TestDoJSONWithHeaders_Non2xxMapsToHTTPError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusPreconditionFailed)
+		_, _ = w.Write([]byte(`{"message":"modified"}`))
+	}))
+	defer srv.Close()
+
+	got, header, err := doJSONWithHeaders[testPayload](context.Background(), testClient(srv), http.MethodPut, srv.URL+"/test", nil, nil)
+
+	requireDomainError(t, err, domain.ErrorTypePreconditionFailed)
+	assert.Nil(t, got)
+	assert.Nil(t, header)
+}
+
+// ─── doNoBodyWithHeaders ─────────────────────────────────────────────────────
+
+func TestDoNoBodyWithHeaders_SendsRequestHeaders(t *testing.T) {
+	var gotIfMatch, gotScope string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotIfMatch = r.Header.Get("If-Match")
+		gotScope = r.Header.Get("x-scope")
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+
+	err := doNoBodyWithHeaders(context.Background(), testClient(srv), http.MethodPut, srv.URL+"/test", nil,
+		map[string]string{"If-Match": `"3"`})
+
+	require.NoError(t, err)
+	assert.Equal(t, `"3"`, gotIfMatch)
+	assert.Equal(t, "manage:surveys", gotScope, "the ITX scope header is still sent")
+}
+
+func TestDoNoBodyWithHeaders_Non2xxMapsToHTTPError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusPreconditionFailed)
+		_, _ = w.Write([]byte(`{"message":"modified"}`))
+	}))
+	defer srv.Close()
+
+	err := doNoBodyWithHeaders(context.Background(), testClient(srv), http.MethodPut, srv.URL+"/test", nil, nil)
+
+	domErr := domainErrorOf(t, err, domain.ErrorTypePreconditionFailed)
+	assert.Equal(t, "modified", domErr.Message)
+}
+
 // ─── doNoBody ────────────────────────────────────────────────────────────────
 
 func TestDoNoBody_2xxReturnsNil(t *testing.T) {
@@ -369,6 +449,7 @@ func TestMapHTTPError(t *testing.T) {
 		{"403 is internal (M2M credential problem)", http.StatusForbidden, `{"message":"denied"}`, domain.ErrorTypeInternal, "denied"},
 		{"404 not found", http.StatusNotFound, `{"message":"gone"}`, domain.ErrorTypeNotFound, "gone"},
 		{"409 conflict", http.StatusConflict, `{"message":"dup"}`, domain.ErrorTypeConflict, "dup"},
+		{"412 precondition failed", http.StatusPreconditionFailed, `{"message":"modified"}`, domain.ErrorTypePreconditionFailed, "modified"},
 		{"429 unavailable", http.StatusTooManyRequests, `{"message":"slow down"}`, domain.ErrorTypeUnavailable, "slow down"},
 		{"503 unavailable", http.StatusServiceUnavailable, `{"message":"down"}`, domain.ErrorTypeUnavailable, "down"},
 		{"500 internal", http.StatusInternalServerError, `{"message":"boom"}`, domain.ErrorTypeInternal, "boom"},
