@@ -256,7 +256,7 @@ func serveRoutingJSON(t *testing.T, h http.Handler, method, target, body string)
 		req.Header.Set("Content-Type", "application/json")
 	}
 	if method == http.MethodPut {
-		req.Header.Set("If-Match", `"3"`)
+		req.Header.Set("If-Match", `3`)
 	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
@@ -449,14 +449,14 @@ func TestSurveyETagWireBehavior(t *testing.T) {
 	t.Run("GET returns the survey's ETag as a header and not in the body", func(t *testing.T) {
 		h := newRoutingTestHandler(&mocks.MockSurveyClient{
 			GetSurveyFunc: func(context.Context, string, *itx.GetSurveyParams) (*itx.SurveyScheduleResponse, error) {
-				return &itx.SurveyScheduleResponse{ID: "survey-1", SurveyStatus: "scheduled", ETag: `"4"`}, nil
+				return &itx.SurveyScheduleResponse{ID: "survey-1", SurveyStatus: "scheduled", ETag: `4`}, nil
 			},
 		})
 
 		rec := serveRoutingRequest(t, h, surveyPath)
 
 		require.Equal(t, http.StatusOK, rec.Code, "response body: %s", rec.Body.String())
-		assert.Equal(t, `"4"`, rec.Header().Get("ETag"))
+		assert.Equal(t, `4`, rec.Header().Get("ETag"))
 		var body map[string]any
 		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
 		assert.Equal(t, "survey-1", body["uid"])
@@ -490,11 +490,11 @@ func TestSurveyETagWireBehavior(t *testing.T) {
 			},
 		})
 
-		rec := put(h, `"3"`)
+		rec := put(h, `3`)
 
 		require.Equal(t, http.StatusNoContent, rec.Code, "response body: %s", rec.Body.String())
 		require.NotNil(t, sent)
-		assert.Equal(t, `"3"`, sent.IfMatch)
+		assert.Equal(t, `3`, sent.IfMatch)
 		assert.Empty(t, rec.Body.String())
 		assert.Empty(t, rec.Header().Get("ETag"), "an update does not return an ETag; the client reads the survey again")
 	})
@@ -506,7 +506,7 @@ func TestSurveyETagWireBehavior(t *testing.T) {
 			},
 		})
 
-		rec := put(h, `"2"`)
+		rec := put(h, `2`)
 
 		require.Equal(t, http.StatusPreconditionFailed, rec.Code, "response body: %s", rec.Body.String())
 		var body map[string]any
@@ -805,7 +805,7 @@ func TestSurveyAPI_Handlers(t *testing.T) {
 				c.survey.UpdateSurveyFunc = func(context.Context, string, *itx.UpdateSurveyRequest) error { return err }
 			},
 			call: func(ctx context.Context, api *SurveyAPI) (any, error) {
-				ifMatch := `"3"`
+				ifMatch := `3`
 				return nil, api.UpdateSurvey(ctx, &survey.UpdateSurveyPayload{SurveyUID: "survey-update-1", IfMatch: &ifMatch})
 			},
 		},

@@ -258,7 +258,7 @@ func TestUpdateSurvey_CreatorFromPrincipal(t *testing.T) {
 		err := svc.UpdateSurvey(ctxWithPrincipal("alice"), &survey.UpdateSurveyPayload{
 			SurveyUID: "survey-1",
 			CreatorID: strPtr("victim-id"),
-			IfMatch:   strPtr(`"3"`),
+			IfMatch:   strPtr(`3`),
 		})
 
 		require.NoError(t, err)
@@ -277,7 +277,7 @@ func TestUpdateSurvey_CreatorFromPrincipal(t *testing.T) {
 		}
 		svc := newCreatorTestService(client, names)
 
-		err := svc.UpdateSurvey(ctxWithPrincipal("alice"), &survey.UpdateSurveyPayload{SurveyUID: "survey-1", IfMatch: strPtr(`"3"`)})
+		err := svc.UpdateSurvey(ctxWithPrincipal("alice"), &survey.UpdateSurveyPayload{SurveyUID: "survey-1", IfMatch: strPtr(`3`)})
 
 		require.NoError(t, err)
 		assert.Equal(t, "alice", *sent.CreatorUsername)
@@ -287,7 +287,7 @@ func TestUpdateSurvey_CreatorFromPrincipal(t *testing.T) {
 		sent = nil
 		svc := newCreatorTestService(client, nil)
 
-		err := svc.UpdateSurvey(context.Background(), &survey.UpdateSurveyPayload{SurveyUID: "survey-1", IfMatch: strPtr(`"3"`)})
+		err := svc.UpdateSurvey(context.Background(), &survey.UpdateSurveyPayload{SurveyUID: "survey-1", IfMatch: strPtr(`3`)})
 
 		var domErr *domain.DomainError
 		require.ErrorAs(t, err, &domErr)
@@ -610,7 +610,7 @@ func TestGetSurvey(t *testing.T) {
 	t.Run("the ETag from ITX is returned", func(t *testing.T) {
 		svc := newServiceWith(&mocks.MockSurveyClient{
 			GetSurveyFunc: func(context.Context, string, *itx.GetSurveyParams) (*itx.SurveyScheduleResponse, error) {
-				return &itx.SurveyScheduleResponse{ID: "s-1", SurveyStatus: "sent", ETag: `"4"`}, nil
+				return &itx.SurveyScheduleResponse{ID: "s-1", SurveyStatus: "sent", ETag: `4`}, nil
 			},
 		}, prefixMapper("", ""))
 
@@ -618,7 +618,7 @@ func TestGetSurvey(t *testing.T) {
 
 		require.NoError(t, err)
 		require.NotNil(t, got.Etag)
-		assert.Equal(t, `"4"`, *got.Etag)
+		assert.Equal(t, `4`, *got.Etag)
 	})
 
 	t.Run("no ETag header from ITX leaves the ETag unset", func(t *testing.T) {
@@ -696,7 +696,7 @@ func TestUpdateSurvey_MapsRequest(t *testing.T) {
 	update := func(p *survey.UpdateSurveyPayload) error {
 		gotID, sent = "", nil
 		if p.IfMatch == nil {
-			p.IfMatch = strPtr(`"3"`)
+			p.IfMatch = strPtr(`3`)
 		}
 		return newServiceWith(client, prefixMapper("c-bad", "")).UpdateSurvey(ctxWithPrincipal("alice"), p)
 	}
@@ -726,7 +726,7 @@ func TestUpdateSurvey_MapsRequest(t *testing.T) {
 		assert.Equal(t, strPtr("<p>Body</p>"), sent.EmailBody)
 		assert.Equal(t, strPtr("Body"), sent.EmailBodyText)
 		assert.Equal(t, boolPtr(true), sent.CommitteeVotingEnabled)
-		assert.Equal(t, `"3"`, sent.IfMatch, "the If-Match revision is forwarded to ITX")
+		assert.Equal(t, `3`, sent.IfMatch, "the If-Match revision is forwarded to ITX")
 	})
 
 	t.Run("omitted or empty committee sends no committees", func(t *testing.T) {
@@ -751,7 +751,7 @@ func TestUpdateSurvey_MapsRequest(t *testing.T) {
 			},
 		}, prefixMapper("", ""))
 
-		err := svc.UpdateSurvey(ctxWithPrincipal("alice"), &survey.UpdateSurveyPayload{SurveyUID: "s-1", IfMatch: strPtr(`"3"`)})
+		err := svc.UpdateSurvey(ctxWithPrincipal("alice"), &survey.UpdateSurveyPayload{SurveyUID: "s-1", IfMatch: strPtr(`3`)})
 
 		assert.Same(t, itxErr, err)
 	})
@@ -764,7 +764,7 @@ func TestUpdateSurvey_MapsRequest(t *testing.T) {
 			},
 		}, prefixMapper("", ""))
 
-		err := svc.UpdateSurvey(ctxWithPrincipal("alice"), &survey.UpdateSurveyPayload{SurveyUID: "s-1", IfMatch: strPtr(`"2"`)})
+		err := svc.UpdateSurvey(ctxWithPrincipal("alice"), &survey.UpdateSurveyPayload{SurveyUID: "s-1", IfMatch: strPtr(`2`)})
 
 		assert.Same(t, itxErr, err)
 		requireErrorType(t, err, domain.ErrorTypePreconditionFailed)

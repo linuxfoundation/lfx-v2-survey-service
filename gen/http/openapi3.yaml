@@ -292,8 +292,8 @@ paths:
                             schema:
                                 type: string
                                 description: ETag header value
-                                example: '"123"'
-                            example: '"123"'
+                                example: "123"
+                            example: "123"
                     content:
                         application/json:
                             schema:
@@ -432,8 +432,8 @@ paths:
                   schema:
                     type: string
                     description: If-Match header value for conditional requests
-                    example: '"123"'
-                  example: '"123"'
+                    example: "123"
+                  example: "123"
             requestBody:
                 required: true
                 content:

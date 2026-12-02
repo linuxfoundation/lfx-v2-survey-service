@@ -196,19 +196,19 @@ func TestDoJSONWithHeaders_SendsRequestHeadersAndReturnsResponseHeaders(t *testi
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotIfMatch = r.Header.Get("If-Match")
 		gotScope = r.Header.Get("x-scope")
-		w.Header().Set("ETag", `"7"`)
+		w.Header().Set("ETag", `7`)
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte(`{"value":"ok"}`))
 	}))
 	defer srv.Close()
 
 	got, header, err := doJSONWithHeaders[testPayload](context.Background(), testClient(srv), http.MethodGet, srv.URL+"/test", nil,
-		map[string]string{"If-Match": `"6"`})
+		map[string]string{"If-Match": `6`})
 
 	require.NoError(t, err)
 	assert.Equal(t, "ok", got.Value)
-	assert.Equal(t, `"7"`, header.Get("ETag"))
-	assert.Equal(t, `"6"`, gotIfMatch)
+	assert.Equal(t, `7`, header.Get("ETag"))
+	assert.Equal(t, `6`, gotIfMatch)
 	assert.Equal(t, "manage:surveys", gotScope, "the ITX scope header is still sent")
 }
 
@@ -238,10 +238,10 @@ func TestDoNoBodyWithHeaders_SendsRequestHeaders(t *testing.T) {
 	defer srv.Close()
 
 	err := doNoBodyWithHeaders(context.Background(), testClient(srv), http.MethodPut, srv.URL+"/test", nil,
-		map[string]string{"If-Match": `"3"`})
+		map[string]string{"If-Match": `3`})
 
 	require.NoError(t, err)
-	assert.Equal(t, `"3"`, gotIfMatch)
+	assert.Equal(t, `3`, gotIfMatch)
 	assert.Equal(t, "manage:surveys", gotScope, "the ITX scope header is still sent")
 }
 

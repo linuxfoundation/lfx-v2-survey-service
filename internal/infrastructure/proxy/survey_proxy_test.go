@@ -350,14 +350,14 @@ func TestGetSurvey_ReturnsTheETagHeader(t *testing.T) {
 	}
 
 	t.Run("the ETag response header is set on the result", func(t *testing.T) {
-		srv := serve(`"4"`)
+		srv := serve(`4`)
 		defer srv.Close()
 
 		got, err := testClient(srv).GetSurvey(context.Background(), "survey-1", nil)
 
 		require.NoError(t, err)
 		assert.Equal(t, "survey-1", got.ID)
-		assert.Equal(t, `"4"`, got.ETag)
+		assert.Equal(t, `4`, got.ETag)
 	})
 
 	t.Run("a response without an ETag header leaves it empty", func(t *testing.T) {
@@ -384,10 +384,10 @@ func TestUpdateSurvey_IfMatch(t *testing.T) {
 		}))
 		defer srv.Close()
 
-		err := testClient(srv).UpdateSurvey(context.Background(), "survey-1", &itx.UpdateSurveyRequest{SurveyTitle: &title, IfMatch: `"3"`})
+		err := testClient(srv).UpdateSurvey(context.Background(), "survey-1", &itx.UpdateSurveyRequest{SurveyTitle: &title, IfMatch: `3`})
 
 		require.NoError(t, err)
-		assert.Equal(t, `"3"`, gotIfMatch)
+		assert.Equal(t, `3`, gotIfMatch)
 		assert.JSONEq(t, `{"survey_title":"Renamed"}`, string(gotBody))
 	})
 
@@ -412,7 +412,7 @@ func TestUpdateSurvey_IfMatch(t *testing.T) {
 		}))
 		defer srv.Close()
 
-		err := testClient(srv).UpdateSurvey(context.Background(), "survey-1", &itx.UpdateSurveyRequest{IfMatch: `"2"`})
+		err := testClient(srv).UpdateSurvey(context.Background(), "survey-1", &itx.UpdateSurveyRequest{IfMatch: `2`})
 
 		var domErr *domain.DomainError
 		require.True(t, errors.As(err, &domErr), "expected *domain.DomainError, got %T", err)

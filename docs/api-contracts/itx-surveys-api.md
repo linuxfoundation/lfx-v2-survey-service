@@ -187,7 +187,7 @@ Response body is identical to Create Survey response.
 **Response Headers**:
 
 ```
-ETag: "3"
+ETag: 3
 ```
 
 The `ETag` is the survey's revision. Send it back as `If-Match` when updating the survey. It is
@@ -242,7 +242,7 @@ Response body is identical to ITX Create Survey response.
 ```
 Authorization: Bearer <jwt_token>
 Content-Type: application/json
-If-Match: "3"
+If-Match: 3
 ```
 
 `If-Match` is required. Use the `ETag` returned by `GET /surveys/{survey_id}`; the update is only
@@ -290,7 +290,7 @@ from ITX. Omitting `survey_reminder_rate_days` sets it to `0` (no reminders), an
 ```
 Authorization: Bearer <oauth2_m2m_token>
 Content-Type: application/json
-If-Match: "3"
+If-Match: 3
 ```
 
 The proxy forwards the caller's `If-Match`. ITX applies the update only if the survey is still at
