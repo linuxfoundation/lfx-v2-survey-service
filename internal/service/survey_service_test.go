@@ -788,6 +788,24 @@ func TestUpdateSurvey_MapsRequest(t *testing.T) {
 	})
 }
 
+func TestUpdateSurveyRejectsWildcardIfMatch(t *testing.T) {
+	for _, ifMatch := range []string{"*", " * "} {
+		called := false
+		svc := newServiceWith(&mocks.MockSurveyClient{
+			UpdateSurveyFunc: func(context.Context, string, *itx.UpdateSurveyRequest) error {
+				called = true
+				return nil
+			},
+		}, prefixMapper("", ""))
+
+		err := svc.UpdateSurvey(ctxWithPrincipal("alice"), &survey.UpdateSurveyPayload{SurveyUID: "s-1", IfMatch: strPtr(ifMatch)})
+
+		requireErrorType(t, err, domain.ErrorTypeValidation)
+		assert.Contains(t, err.Error(), "not *")
+		assert.False(t, called, "a wildcard must not reach ITX, which would update unconditionally: %q", ifMatch)
+	}
+}
+
 func TestDeleteSurvey(t *testing.T) {
 	t.Run("forwards the survey id", func(t *testing.T) {
 		var gotID string

@@ -143,7 +143,7 @@ var _ = Service("survey", func() {
 			"This is a partial update: fields that are omitted or empty are left unchanged, with two exceptions inherited from ITX. " +
 			"Omitting survey_reminder_rate_days sets it to 0 (no reminders), and committee_voting_enabled can only be changed to true. " +
 			"The request must carry an If-Match header with the ETag returned by GET /surveys/{survey_uid}; it is rejected with " +
-			"428 when missing and 412 when the survey changed since that ETag was read. " +
+			"428 when missing, 400 when it is the wildcard * (only a real ETag is accepted), and 412 when the survey changed since that ETag was read. " +
 			"A successful update returns 204 No Content; read the survey again for its new ETag before updating it again.")
 
 		Security(JWTAuth, func() {

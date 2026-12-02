@@ -241,6 +241,11 @@ func (s *SurveyService) UpdateSurvey(ctx context.Context, p *survey.UpdateSurvey
 	if p.IfMatch == nil || strings.TrimSpace(*p.IfMatch) == "" {
 		return domain.NewPreconditionRequiredError("If-Match header is required; use the ETag returned by GET /surveys/{survey_uid}")
 	}
+	// A wildcard would pass the check above and make ITX update the survey unconditionally, which
+	// defeats the lost-update protection this header exists for.
+	if strings.TrimSpace(*p.IfMatch) == "*" {
+		return domain.NewValidationError("If-Match must be the ETag returned by GET /surveys/{survey_uid}, not *")
+	}
 
 	s.logger.DebugContext(ctx, "updating survey",
 		"principal", principal,

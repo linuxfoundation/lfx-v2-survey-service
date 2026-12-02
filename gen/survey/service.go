@@ -27,9 +27,10 @@ type Service interface {
 	// Omitting survey_reminder_rate_days sets it to 0 (no reminders), and
 	// committee_voting_enabled can only be changed to true. The request must carry
 	// an If-Match header with the ETag returned by GET /surveys/{survey_uid}; it
-	// is rejected with 428 when missing and 412 when the survey changed since that
-	// ETag was read. A successful update returns 204 No Content; read the survey
-	// again for its new ETag before updating it again.
+	// is rejected with 428 when missing, 400 when it is the wildcard * (only a
+	// real ETag is accepted), and 412 when the survey changed since that ETag was
+	// read. A successful update returns 204 No Content; read the survey again for
+	// its new ETag before updating it again.
 	UpdateSurvey(context.Context, *UpdateSurveyPayload) (err error)
 	// Delete survey (proxies to ITX DELETE /v2/surveys/{survey_uid}). Only allowed
 	// when status is 'disabled'
