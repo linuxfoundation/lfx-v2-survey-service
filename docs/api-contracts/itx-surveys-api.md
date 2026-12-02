@@ -276,6 +276,7 @@ from ITX. Omitting `survey_reminder_rate_days` sets it to `0` (no reminders), an
 
 | Status | Meaning |
 |--------|---------|
+| `400 Bad Request` | `If-Match` is the wildcard `*`. Send the ETag returned by GET. ITX is not called. |
 | `428 Precondition Required` | The request has no `If-Match` header. ITX is not called. |
 | `412 Precondition Failed` | The survey changed since the `If-Match` revision. Read it again and retry. |
 
@@ -295,7 +296,8 @@ If-Match: 3
 
 The proxy forwards the caller's `If-Match`. ITX applies the update only if the survey is still at
 that revision and otherwise answers `412 Precondition Failed`. ITX also accepts requests without
-`If-Match` and applies them unconditionally.
+`If-Match` and applies them unconditionally. A wildcard `*` is rejected (`400`), by this service
+before ITX is called and by ITX itself.
 
 **Path Parameters**:
 
