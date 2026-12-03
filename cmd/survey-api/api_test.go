@@ -247,7 +247,7 @@ func requestFailureRecords(records []map[string]any) []map[string]any {
 }
 
 // serveRoutingJSON sends a request with an optional JSON body through h. Updates (PUT) carry an
-// If-Match header, which the survey update endpoint requires.
+// If-Match header; the survey update endpoint accepts it but does not require it.
 func serveRoutingJSON(t *testing.T, h http.Handler, method, target, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(method, target, strings.NewReader(body))
