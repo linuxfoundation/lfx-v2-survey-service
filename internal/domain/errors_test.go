@@ -65,7 +65,6 @@ func TestDomainErrorConstructors(t *testing.T) {
 		{"NewInternalError", domain.NewInternalError, domain.ErrorTypeInternal},
 		{"NewUnavailableError", domain.NewUnavailableError, domain.ErrorTypeUnavailable},
 		{"NewPreconditionFailedError", domain.NewPreconditionFailedError, domain.ErrorTypePreconditionFailed},
-		{"NewPreconditionRequiredError", domain.NewPreconditionRequiredError, domain.ErrorTypePreconditionRequired},
 	}
 
 	causeA := errors.New("cause a")

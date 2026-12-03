@@ -142,8 +142,9 @@ var _ = Service("survey", func() {
 		Description("Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'. " +
 			"This is a partial update: fields that are omitted or empty are left unchanged, with two exceptions inherited from ITX. " +
 			"Omitting survey_reminder_rate_days sets it to 0 (no reminders), and committee_voting_enabled can only be changed to true. " +
-			"The request must carry an If-Match header with the ETag returned by GET /surveys/{survey_uid}; it is rejected with " +
-			"428 when missing, 400 when it is the wildcard * (only a real ETag is accepted), and 412 when the survey changed since that ETag was read. " +
+			"The request may carry an If-Match header with the ETag returned by GET /surveys/{survey_uid}; the update is then rejected with " +
+			"400 when the header is the wildcard * (only a real ETag is accepted) and 412 when the survey changed since that ETag was read. " +
+			"Without If-Match the update is unconditional. " +
 			"A successful update returns 204 No Content; read the survey again for its new ETag before updating it again.")
 
 		Security(JWTAuth, func() {
@@ -152,7 +153,6 @@ var _ = Service("survey", func() {
 		})
 
 		Error("PreconditionFailed", PreconditionFailedError, "Precondition failed")
-		Error("PreconditionRequired", PreconditionRequiredError, "Precondition required")
 
 		Payload(func() {
 			BearerTokenAttribute()
@@ -187,7 +187,6 @@ var _ = Service("survey", func() {
 			Response("NotFound", StatusNotFound)
 			Response("Conflict", StatusConflict)
 			Response("PreconditionFailed", StatusPreconditionFailed)
-			Response("PreconditionRequired", StatusPreconditionRequired)
 			Response("InternalServerError", StatusInternalServerError)
 			Response("ServiceUnavailable", StatusServiceUnavailable)
 		})

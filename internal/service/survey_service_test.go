@@ -770,20 +770,21 @@ func TestUpdateSurvey_MapsRequest(t *testing.T) {
 		requireErrorType(t, err, domain.ErrorTypePreconditionFailed)
 	})
 
-	t.Run("a missing or blank If-Match is rejected before ITX is called", func(t *testing.T) {
+	t.Run("a missing or blank If-Match sends no precondition to ITX", func(t *testing.T) {
 		for name, ifMatch := range map[string]*string{"missing": nil, "empty": strPtr(""), "blank": strPtr("  ")} {
-			called := false
+			var sent *itx.UpdateSurveyRequest
 			svc := newServiceWith(&mocks.MockSurveyClient{
-				UpdateSurveyFunc: func(context.Context, string, *itx.UpdateSurveyRequest) error {
-					called = true
+				UpdateSurveyFunc: func(_ context.Context, _ string, req *itx.UpdateSurveyRequest) error {
+					sent = req
 					return nil
 				},
 			}, prefixMapper("", ""))
 
 			err := svc.UpdateSurvey(ctxWithPrincipal("alice"), &survey.UpdateSurveyPayload{SurveyUID: "s-1", IfMatch: ifMatch})
 
-			requireErrorType(t, err, domain.ErrorTypePreconditionRequired)
-			assert.False(t, called, "ITX must not be called: %s", name)
+			require.NoError(t, err, name)
+			require.NotNil(t, sent, "ITX must be called: %s", name)
+			assert.Empty(t, sent.IfMatch, name)
 		}
 	})
 }

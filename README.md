@@ -54,7 +54,7 @@ The service provides the following REST API endpoints for survey management:
 
 - `POST /surveys` - Create and schedule a new survey for a single committee
 - `GET /surveys/{survey_uid}` - Get survey details (the survey's revision is returned in the `ETag` header)
-- `PUT /surveys/{survey_uid}` - Update survey (when status is 'disabled'); requires an `If-Match` header with the `ETag` from the GET
+- `PUT /surveys/{survey_uid}` - Update survey (when status is 'disabled'); accepts an optional `If-Match` header with the `ETag` from the GET (stale gives 412)
 - `DELETE /surveys/{survey_uid}` - Delete survey (when status is 'disabled')
 - `POST /surveys/{survey_uid}/bulk_resend` - Bulk resend survey emails to select recipients
 - `GET /surveys/{survey_uid}/preview_send` - Preview recipients affected by a resend

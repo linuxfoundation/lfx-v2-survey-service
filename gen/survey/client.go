@@ -99,7 +99,6 @@ func (c *Client) GetSurvey(ctx context.Context, p *GetSurveyPayload) (res *GetSu
 // UpdateSurvey calls the "update_survey" endpoint of the "survey" service.
 // UpdateSurvey may return the following errors:
 //   - "PreconditionFailed" (type *PreconditionFailedError): Precondition failed
-//   - "PreconditionRequired" (type *PreconditionRequiredError): Precondition required
 //   - "BadRequest" (type *BadRequestError): Bad request
 //   - "Unauthorized" (type *UnauthorizedError): Unauthorized
 //   - "Forbidden" (type *ForbiddenError): Forbidden

@@ -261,14 +261,6 @@ var PreconditionFailedError = Type("PreconditionFailedError", func() {
 	Required("code", "message")
 })
 
-// PreconditionRequiredError represents a 428 Precondition Required error
-var PreconditionRequiredError = Type("PreconditionRequiredError", func() {
-	Description("Precondition required error response: the request must include an If-Match header")
-	Attribute("code", String, "HTTP status code")
-	Attribute("message", String, "Error message")
-	Required("code", "message")
-})
-
 // InternalServerError represents a 500 Internal Server Error
 var InternalServerError = Type("InternalServerError", func() {
 	Description("Internal server error response")

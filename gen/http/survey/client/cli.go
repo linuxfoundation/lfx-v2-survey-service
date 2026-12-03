@@ -351,7 +351,7 @@ func BuildCreateExclusionPayload(surveyCreateExclusionBody string, surveyCreateE
 	{
 		err = json.Unmarshal([]byte(surveyCreateExclusionBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"committee_uid\": \"Beatae omnis explicabo sunt qui dolores laborum.\",\n      \"email\": \"Officiis hic quis.\",\n      \"global_exclusion\": \"Vero quia corporis ut.\",\n      \"survey_uid\": \"Voluptas repellat hic atque aut.\",\n      \"user_id\": \"Enim omnis ad.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"committee_uid\": \"Officiis hic quis.\",\n      \"email\": \"Sit sit voluptas quod illum.\",\n      \"global_exclusion\": \"Enim omnis ad.\",\n      \"survey_uid\": \"Dolores maxime accusantium perferendis itaque omnis provident.\",\n      \"user_id\": \"Aliquam harum.\"\n   }'")
 		}
 	}
 	var token *string
@@ -380,7 +380,7 @@ func BuildDeleteExclusionPayload(surveyDeleteExclusionBody string, surveyDeleteE
 	{
 		err = json.Unmarshal([]byte(surveyDeleteExclusionBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"committee_uid\": \"Incidunt veritatis molestiae molestiae temporibus rerum.\",\n      \"email\": \"Nostrum voluptatem.\",\n      \"global_exclusion\": \"Laborum impedit sed minima molestiae.\",\n      \"survey_uid\": \"Consectetur modi quisquam non a omnis.\",\n      \"user_id\": \"At omnis.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"committee_uid\": \"Nostrum voluptatem.\",\n      \"email\": \"Expedita ut.\",\n      \"global_exclusion\": \"At omnis.\",\n      \"survey_uid\": \"Ut provident sed in qui.\",\n      \"user_id\": \"Nesciunt vel voluptatem cupiditate consectetur.\"\n   }'")
 		}
 	}
 	var token *string
@@ -533,7 +533,7 @@ func BuildValidateEmailPayload(surveyValidateEmailBody string, surveyValidateEma
 	{
 		err = json.Unmarshal([]byte(surveyValidateEmailBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"body\": \"Quibusdam minima ut quis dolore incidunt velit.\",\n      \"subject\": \"Velit eum consectetur inventore.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"body\": \"Sit quaerat pariatur.\",\n      \"subject\": \"Quibusdam minima ut quis dolore incidunt velit.\"\n   }'")
 		}
 	}
 	var token *string

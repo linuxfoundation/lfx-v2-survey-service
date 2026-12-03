@@ -437,16 +437,6 @@ type UpdateSurveyPreconditionFailedResponseBody struct {
 	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
 }
 
-// UpdateSurveyPreconditionRequiredResponseBody is the type of the "survey"
-// service "update_survey" endpoint HTTP response body for the
-// "PreconditionRequired" error.
-type UpdateSurveyPreconditionRequiredResponseBody struct {
-	// HTTP status code
-	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
-	// Error message
-	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
-}
-
 // UpdateSurveyServiceUnavailableResponseBody is the type of the "survey"
 // service "update_survey" endpoint HTTP response body for the
 // "ServiceUnavailable" error.
@@ -1976,17 +1966,6 @@ func NewUpdateSurveyPreconditionFailed(body *UpdateSurveyPreconditionFailedRespo
 	return v
 }
 
-// NewUpdateSurveyPreconditionRequired builds a survey service update_survey
-// endpoint PreconditionRequired error.
-func NewUpdateSurveyPreconditionRequired(body *UpdateSurveyPreconditionRequiredResponseBody) *survey.PreconditionRequiredError {
-	v := &survey.PreconditionRequiredError{
-		Code:    *body.Code,
-		Message: *body.Message,
-	}
-
-	return v
-}
-
 // NewUpdateSurveyServiceUnavailable builds a survey service update_survey
 // endpoint ServiceUnavailable error.
 func NewUpdateSurveyServiceUnavailable(body *UpdateSurveyServiceUnavailableResponseBody) *survey.ServiceUnavailableError {
@@ -3399,18 +3378,6 @@ func ValidateUpdateSurveyNotFoundResponseBody(body *UpdateSurveyNotFoundResponse
 // ValidateUpdateSurveyPreconditionFailedResponseBody runs the validations
 // defined on update_survey_PreconditionFailed_response_body
 func ValidateUpdateSurveyPreconditionFailedResponseBody(body *UpdateSurveyPreconditionFailedResponseBody) (err error) {
-	if body.Code == nil {
-		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
-	}
-	if body.Message == nil {
-		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
-	}
-	return
-}
-
-// ValidateUpdateSurveyPreconditionRequiredResponseBody runs the validations
-// defined on update_survey_PreconditionRequired_response_body
-func ValidateUpdateSurveyPreconditionRequiredResponseBody(body *UpdateSurveyPreconditionRequiredResponseBody) (err error) {
 	if body.Code == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
 	}

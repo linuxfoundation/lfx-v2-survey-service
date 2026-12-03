@@ -463,22 +463,20 @@ func TestSurveyETagWireBehavior(t *testing.T) {
 		assert.NotContains(t, body, "etag", "the ETag travels in the header only")
 	})
 
-	t.Run("PUT without If-Match is rejected with 428 before ITX is called", func(t *testing.T) {
-		called := false
+	t.Run("PUT without If-Match is sent to ITX unconditionally and answers 204", func(t *testing.T) {
+		var sent *itx.UpdateSurveyRequest
 		h := newRoutingTestHandler(&mocks.MockSurveyClient{
-			UpdateSurveyFunc: func(context.Context, string, *itx.UpdateSurveyRequest) error {
-				called = true
+			UpdateSurveyFunc: func(_ context.Context, _ string, req *itx.UpdateSurveyRequest) error {
+				sent = req
 				return nil
 			},
 		})
 
 		rec := put(h, "")
 
-		require.Equal(t, http.StatusPreconditionRequired, rec.Code, "response body: %s", rec.Body.String())
-		var body map[string]any
-		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
-		assert.Equal(t, "428", body["code"])
-		assert.False(t, called, "ITX must not be called")
+		require.Equal(t, http.StatusNoContent, rec.Code, "response body: %s", rec.Body.String())
+		require.NotNil(t, sent, "ITX must be called")
+		assert.Empty(t, sent.IfMatch, "no precondition is forwarded")
 	})
 
 	t.Run("PUT forwards If-Match to ITX and answers 204 with no body", func(t *testing.T) {

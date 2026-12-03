@@ -70,9 +70,6 @@ func mapDomainError(ctx context.Context, err error) error {
 		case domain.ErrorTypePreconditionFailed:
 			mapped = &survey.PreconditionFailedError{Code: "412", Message: domainErr.Message}
 			status = http.StatusPreconditionFailed
-		case domain.ErrorTypePreconditionRequired:
-			mapped = &survey.PreconditionRequiredError{Code: "428", Message: domainErr.Message}
-			status = http.StatusPreconditionRequired
 		case domain.ErrorTypeUnavailable:
 			mapped = &survey.ServiceUnavailableError{Code: "503", Message: domainErr.Message}
 			status = http.StatusServiceUnavailable

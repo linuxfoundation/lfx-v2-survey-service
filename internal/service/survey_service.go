@@ -232,18 +232,20 @@ func (s *SurveyService) GetSurvey(ctx context.Context, p *survey.GetSurveyPayloa
 	return getResult, nil
 }
 
-// UpdateSurvey implements survey.Service.UpdateSurvey. The caller must send the ETag from a GET of
-// the survey as If-Match; ITX rejects the update if the survey changed since. A successful update
-// returns no body: the caller reads the survey again for its new ETag.
+// UpdateSurvey implements survey.Service.UpdateSurvey. The caller may send the ETag from a GET of
+// the survey as If-Match; ITX then rejects the update if the survey changed since. Without it the
+// update is unconditional. A successful update returns no body: the caller reads the survey again
+// for its new ETag.
 func (s *SurveyService) UpdateSurvey(ctx context.Context, p *survey.UpdateSurveyPayload) error {
 	principal := principalFromCtx(ctx)
 
-	if p.IfMatch == nil || strings.TrimSpace(*p.IfMatch) == "" {
-		return domain.NewPreconditionRequiredError("If-Match header is required; use the ETag returned by GET /surveys/{survey_uid}")
+	var ifMatch string
+	if p.IfMatch != nil {
+		ifMatch = strings.TrimSpace(*p.IfMatch)
 	}
-	// A wildcard would pass the check above and make ITX update the survey unconditionally, which
-	// defeats the lost-update protection this header exists for.
-	if strings.TrimSpace(*p.IfMatch) == "*" {
+	// A wildcard would make ITX update the survey unconditionally, which defeats the lost-update
+	// protection this header exists for.
+	if ifMatch == "*" {
 		return domain.NewValidationError("If-Match must be the ETag returned by GET /surveys/{survey_uid}, not *")
 	}
 
@@ -291,7 +293,7 @@ func (s *SurveyService) UpdateSurvey(ctx context.Context, p *survey.UpdateSurvey
 		EmailBodyText:          p.EmailBodyText,
 		Committees:             committees,
 		CommitteeVotingEnabled: p.CommitteeVotingEnabled,
-		IfMatch:                strings.TrimSpace(*p.IfMatch),
+		IfMatch:                ifMatch,
 	}
 
 	// Call ITX API

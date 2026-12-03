@@ -25,12 +25,13 @@ type Service interface {
 	// when status is 'disabled'. This is a partial update: fields that are omitted
 	// or empty are left unchanged, with two exceptions inherited from ITX.
 	// Omitting survey_reminder_rate_days sets it to 0 (no reminders), and
-	// committee_voting_enabled can only be changed to true. The request must carry
-	// an If-Match header with the ETag returned by GET /surveys/{survey_uid}; it
-	// is rejected with 428 when missing, 400 when it is the wildcard * (only a
-	// real ETag is accepted), and 412 when the survey changed since that ETag was
-	// read. A successful update returns 204 No Content; read the survey again for
-	// its new ETag before updating it again.
+	// committee_voting_enabled can only be changed to true. The request may carry
+	// an If-Match header with the ETag returned by GET /surveys/{survey_uid}; the
+	// update is then rejected with 400 when the header is the wildcard * (only a
+	// real ETag is accepted) and 412 when the survey changed since that ETag was
+	// read. Without If-Match the update is unconditional. A successful update
+	// returns 204 No Content; read the survey again for its new ETag before
+	// updating it again.
 	UpdateSurvey(context.Context, *UpdateSurveyPayload) (err error)
 	// Delete survey (proxies to ITX DELETE /v2/surveys/{survey_uid}). Only allowed
 	// when status is 'disabled'
@@ -382,15 +383,6 @@ type NotFoundError struct {
 // Precondition failed error response: the resource changed since the If-Match
 // revision
 type PreconditionFailedError struct {
-	// HTTP status code
-	Code string
-	// Error message
-	Message string
-}
-
-// Precondition required error response: the request must include an If-Match
-// header
-type PreconditionRequiredError struct {
 	// HTTP status code
 	Code string
 	// Error message
@@ -897,23 +889,6 @@ func (e *PreconditionFailedError) ErrorName() string {
 // GoaErrorName returns "PreconditionFailedError".
 func (e *PreconditionFailedError) GoaErrorName() string {
 	return "PreconditionFailed"
-}
-
-// Error returns an error description.
-func (e *PreconditionRequiredError) Error() string {
-	return "Precondition required error response: the request must include an If-Match header"
-}
-
-// ErrorName returns "PreconditionRequiredError".
-//
-// Deprecated: Use GoaErrorName - https://github.com/goadesign/goa/issues/3105
-func (e *PreconditionRequiredError) ErrorName() string {
-	return e.GoaErrorName()
-}
-
-// GoaErrorName returns "PreconditionRequiredError".
-func (e *PreconditionRequiredError) GoaErrorName() string {
-	return "PreconditionRequired"
 }
 
 // Error returns an error description.

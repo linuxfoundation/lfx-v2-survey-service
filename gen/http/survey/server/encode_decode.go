@@ -464,19 +464,6 @@ func EncodeUpdateSurveyError(encoder func(context.Context, http.ResponseWriter) 
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
-		case "PreconditionRequired":
-			var res *survey.PreconditionRequiredError
-			errors.As(v, &res)
-			enc := encoder(ctx, w)
-			var body any
-			if formatter != nil {
-				body = formatter(ctx, res)
-			} else {
-				body = NewUpdateSurveyPreconditionRequiredResponseBody(res)
-			}
-			w.Header().Set("goa-error", res.GoaErrorName())
-			w.WriteHeader(http.StatusPreconditionRequired)
-			return enc.Encode(body)
 		case "ServiceUnavailable":
 			var res *survey.ServiceUnavailableError
 			errors.As(v, &res)

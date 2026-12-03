@@ -447,7 +447,6 @@ func EncodeUpdateSurveyRequest(encoder func(*http.Request) goahttp.Encoder) func
 //   - "InternalServerError" (type *survey.InternalServerError): http.StatusInternalServerError
 //   - "NotFound" (type *survey.NotFoundError): http.StatusNotFound
 //   - "PreconditionFailed" (type *survey.PreconditionFailedError): http.StatusPreconditionFailed
-//   - "PreconditionRequired" (type *survey.PreconditionRequiredError): http.StatusPreconditionRequired
 //   - "ServiceUnavailable" (type *survey.ServiceUnavailableError): http.StatusServiceUnavailable
 //   - "Unauthorized" (type *survey.UnauthorizedError): http.StatusUnauthorized
 //   - error: internal error
@@ -552,20 +551,6 @@ func DecodeUpdateSurveyResponse(decoder func(*http.Response) goahttp.Decoder, re
 				return nil, goahttp.ErrValidationError("survey", "update_survey", err)
 			}
 			return nil, NewUpdateSurveyPreconditionFailed(&body)
-		case http.StatusPreconditionRequired:
-			var (
-				body UpdateSurveyPreconditionRequiredResponseBody
-				err  error
-			)
-			err = decoder(resp).Decode(&body)
-			if err != nil {
-				return nil, goahttp.ErrDecodingError("survey", "update_survey", err)
-			}
-			err = ValidateUpdateSurveyPreconditionRequiredResponseBody(&body)
-			if err != nil {
-				return nil, goahttp.ErrValidationError("survey", "update_survey", err)
-			}
-			return nil, NewUpdateSurveyPreconditionRequired(&body)
 		case http.StatusServiceUnavailable:
 			var (
 				body UpdateSurveyServiceUnavailableResponseBody

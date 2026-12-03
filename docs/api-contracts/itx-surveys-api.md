@@ -245,9 +245,9 @@ Content-Type: application/json
 If-Match: 3
 ```
 
-`If-Match` is required. Use the `ETag` returned by `GET /surveys/{survey_id}`; the update is only
-applied if the survey has not changed since. There is no ETag on the update response, so read the
-survey again before updating it a second time.
+`If-Match` is optional. When sent, use the `ETag` returned by `GET /surveys/{survey_id}`; the update
+is only applied if the survey has not changed since. Without it the update is unconditional. There
+is no ETag on the update response, so read the survey again before updating it a second time.
 
 **Path Parameters**:
 
@@ -277,7 +277,6 @@ from ITX. Omitting `survey_reminder_rate_days` sets it to `0` (no reminders), an
 | Status | Meaning |
 |--------|---------|
 | `400 Bad Request` | `If-Match` is the wildcard `*`. Send the ETag returned by GET. ITX is not called. |
-| `428 Precondition Required` | The request has no `If-Match` header. ITX is not called. |
 | `412 Precondition Failed` | The survey changed since the `If-Match` revision. Read it again and retry. |
 
 **Note**: Updates are only allowed when survey status is 'disabled'.

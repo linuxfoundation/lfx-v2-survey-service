@@ -437,16 +437,6 @@ type UpdateSurveyPreconditionFailedResponseBody struct {
 	Message string `form:"message" json:"message" xml:"message"`
 }
 
-// UpdateSurveyPreconditionRequiredResponseBody is the type of the "survey"
-// service "update_survey" endpoint HTTP response body for the
-// "PreconditionRequired" error.
-type UpdateSurveyPreconditionRequiredResponseBody struct {
-	// HTTP status code
-	Code string `form:"code" json:"code" xml:"code"`
-	// Error message
-	Message string `form:"message" json:"message" xml:"message"`
-}
-
 // UpdateSurveyServiceUnavailableResponseBody is the type of the "survey"
 // service "update_survey" endpoint HTTP response body for the
 // "ServiceUnavailable" error.
@@ -1969,16 +1959,6 @@ func NewUpdateSurveyNotFoundResponseBody(res *survey.NotFoundError) *UpdateSurve
 // from the result of the "update_survey" endpoint of the "survey" service.
 func NewUpdateSurveyPreconditionFailedResponseBody(res *survey.PreconditionFailedError) *UpdateSurveyPreconditionFailedResponseBody {
 	body := &UpdateSurveyPreconditionFailedResponseBody{
-		Code:    res.Code,
-		Message: res.Message,
-	}
-	return body
-}
-
-// NewUpdateSurveyPreconditionRequiredResponseBody builds the HTTP response
-// body from the result of the "update_survey" endpoint of the "survey" service.
-func NewUpdateSurveyPreconditionRequiredResponseBody(res *survey.PreconditionRequiredError) *UpdateSurveyPreconditionRequiredResponseBody {
-	body := &UpdateSurveyPreconditionRequiredResponseBody{
 		Code:    res.Code,
 		Message: res.Message,
 	}

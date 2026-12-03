@@ -328,7 +328,7 @@ func surveyUsage() {
 	fmt.Fprintln(os.Stderr, "COMMAND:")
 	fmt.Fprintln(os.Stderr, `    schedule-survey: Create a scheduled survey for ITX project committee (proxies to ITX POST /surveys/schedule)`)
 	fmt.Fprintln(os.Stderr, `    get-survey: Get survey details (proxies to ITX GET /v2/surveys/{survey_uid})`)
-	fmt.Fprintln(os.Stderr, `    update-survey: Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'. This is a partial update: fields that are omitted or empty are left unchanged, with two exceptions inherited from ITX. Omitting survey_reminder_rate_days sets it to 0 (no reminders), and committee_voting_enabled can only be changed to true. The request must carry an If-Match header with the ETag returned by GET /surveys/{survey_uid}; it is rejected with 428 when missing, 400 when it is the wildcard * (only a real ETag is accepted), and 412 when the survey changed since that ETag was read. A successful update returns 204 No Content; read the survey again for its new ETag before updating it again.`)
+	fmt.Fprintln(os.Stderr, `    update-survey: Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'. This is a partial update: fields that are omitted or empty are left unchanged, with two exceptions inherited from ITX. Omitting survey_reminder_rate_days sets it to 0 (no reminders), and committee_voting_enabled can only be changed to true. The request may carry an If-Match header with the ETag returned by GET /surveys/{survey_uid}; the update is then rejected with 400 when the header is the wildcard * (only a real ETag is accepted) and 412 when the survey changed since that ETag was read. Without If-Match the update is unconditional. A successful update returns 204 No Content; read the survey again for its new ETag before updating it again.`)
 	fmt.Fprintln(os.Stderr, `    delete-survey: Delete survey (proxies to ITX DELETE /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'`)
 	fmt.Fprintln(os.Stderr, `    bulk-resend-survey: Bulk resend survey emails to select recipients (proxies to ITX POST /v2/surveys/{survey_uid}/bulk_resend)`)
 	fmt.Fprintln(os.Stderr, `    preview-send-survey: Preview which recipients, committees, and projects would be affected by a resend (proxies to ITX GET /v2/surveys/{survey_uid}/preview_send)`)
@@ -402,7 +402,7 @@ func surveyUpdateSurveyUsage() {
 
 	// Description
 	fmt.Fprintln(os.Stderr)
-	fmt.Fprintln(os.Stderr, `Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'. This is a partial update: fields that are omitted or empty are left unchanged, with two exceptions inherited from ITX. Omitting survey_reminder_rate_days sets it to 0 (no reminders), and committee_voting_enabled can only be changed to true. The request must carry an If-Match header with the ETag returned by GET /surveys/{survey_uid}; it is rejected with 428 when missing, 400 when it is the wildcard * (only a real ETag is accepted), and 412 when the survey changed since that ETag was read. A successful update returns 204 No Content; read the survey again for its new ETag before updating it again.`)
+	fmt.Fprintln(os.Stderr, `Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'. This is a partial update: fields that are omitted or empty are left unchanged, with two exceptions inherited from ITX. Omitting survey_reminder_rate_days sets it to 0 (no reminders), and committee_voting_enabled can only be changed to true. The request may carry an If-Match header with the ETag returned by GET /surveys/{survey_uid}; the update is then rejected with 400 when the header is the wildcard * (only a real ETag is accepted) and 412 when the survey changed since that ETag was read. Without If-Match the update is unconditional. A successful update returns 204 No Content; read the survey again for its new ETag before updating it again.`)
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -body JSON: `)
@@ -588,7 +588,7 @@ func surveyCreateExclusionUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "survey create-exclusion --body '{\n      \"committee_uid\": \"Beatae omnis explicabo sunt qui dolores laborum.\",\n      \"email\": \"Officiis hic quis.\",\n      \"global_exclusion\": \"Vero quia corporis ut.\",\n      \"survey_uid\": \"Voluptas repellat hic atque aut.\",\n      \"user_id\": \"Enim omnis ad.\"\n   }' --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "survey create-exclusion --body '{\n      \"committee_uid\": \"Officiis hic quis.\",\n      \"email\": \"Sit sit voluptas quod illum.\",\n      \"global_exclusion\": \"Enim omnis ad.\",\n      \"survey_uid\": \"Dolores maxime accusantium perferendis itaque omnis provident.\",\n      \"user_id\": \"Aliquam harum.\"\n   }' --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
 }
 
 func surveyDeleteExclusionUsage() {
@@ -608,7 +608,7 @@ func surveyDeleteExclusionUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "survey delete-exclusion --body '{\n      \"committee_uid\": \"Incidunt veritatis molestiae molestiae temporibus rerum.\",\n      \"email\": \"Nostrum voluptatem.\",\n      \"global_exclusion\": \"Laborum impedit sed minima molestiae.\",\n      \"survey_uid\": \"Consectetur modi quisquam non a omnis.\",\n      \"user_id\": \"At omnis.\"\n   }' --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "survey delete-exclusion --body '{\n      \"committee_uid\": \"Nostrum voluptatem.\",\n      \"email\": \"Expedita ut.\",\n      \"global_exclusion\": \"At omnis.\",\n      \"survey_uid\": \"Ut provident sed in qui.\",\n      \"user_id\": \"Nesciunt vel voluptatem cupiditate consectetur.\"\n   }' --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
 }
 
 func surveyGetExclusionUsage() {
@@ -718,5 +718,5 @@ func surveyValidateEmailUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "survey validate-email --body '{\n      \"body\": \"Quibusdam minima ut quis dolore incidunt velit.\",\n      \"subject\": \"Velit eum consectetur inventore.\"\n   }' --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "survey validate-email --body '{\n      \"body\": \"Sit quaerat pariatur.\",\n      \"subject\": \"Quibusdam minima ut quis dolore incidunt velit.\"\n   }' --token \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"")
 }
