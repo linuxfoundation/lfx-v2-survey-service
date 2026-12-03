@@ -129,10 +129,14 @@ paths:
                 "200":
                     description: OK response.
                     schema:
-                        $ref: '#/definitions/SurveyScheduleResult'
+                        $ref: '#/definitions/SurveyGetSurveyResponseBody'
                         required:
                             - uid
                             - survey_status
+                    headers:
+                        ETag:
+                            description: ETag header value
+                            type: string
                 "400":
                     description: Bad Request response.
                     schema:
@@ -184,7 +188,7 @@ paths:
                 - survey
             summary: update_survey survey
             description: |-
-                Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'
+                Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed when status is 'disabled'. This is a partial update: fields that are omitted or empty are left unchanged, with two exceptions inherited from ITX. Omitting survey_reminder_rate_days sets it to 0 (no reminders), and committee_voting_enabled can only be changed to true. The request may carry an If-Match header with the ETag returned by GET /surveys/{survey_uid}; the update is then rejected with 400 when the header is the wildcard * (only a real ETag is accepted) and 412 when the survey changed since that ETag was read. Without If-Match the update is unconditional. A successful update returns 204 No Content; read the survey again for its new ETag before updating it again.
 
                 **Required security scopes for jwt**:
                   * `manage:projects`
@@ -195,6 +199,11 @@ paths:
                   in: path
                   description: Survey identifier
                   required: true
+                  type: string
+                - name: If-Match
+                  in: header
+                  description: If-Match header value for conditional requests
+                  required: false
                   type: string
                 - name: Authorization
                   in: header
@@ -207,13 +216,8 @@ paths:
                   schema:
                     $ref: '#/definitions/SurveyUpdateSurveyRequestBody'
             responses:
-                "200":
-                    description: OK response.
-                    schema:
-                        $ref: '#/definitions/SurveyScheduleResult'
-                        required:
-                            - uid
-                            - survey_status
+                "204":
+                    description: No Content response.
                 "400":
                     description: Bad Request response.
                     schema:
@@ -246,6 +250,13 @@ paths:
                     description: Conflict response.
                     schema:
                         $ref: '#/definitions/ConflictError'
+                        required:
+                            - code
+                            - message
+                "412":
+                    description: Precondition Failed response.
+                    schema:
+                        $ref: '#/definitions/PreconditionFailedError'
                         required:
                             - code
                             - message
@@ -1366,15 +1377,15 @@ definitions:
             code:
                 type: string
                 description: HTTP status code
-                example: Reiciendis repudiandae vel aspernatur eos est quos.
+                example: Iusto quae.
             message:
                 type: string
                 description: Error message
-                example: Voluptates odit velit quis ipsam.
+                example: Dicta sed porro saepe eos unde fugit.
         description: Bad request
         example:
-            code: Quam rerum sed omnis.
-            message: Et vitae.
+            code: Molestias a fuga.
+            message: Omnis ea vitae.
         required:
             - code
             - message
@@ -1385,15 +1396,15 @@ definitions:
             code:
                 type: string
                 description: HTTP status code
-                example: Voluptate voluptates dicta ratione necessitatibus.
+                example: Nihil atque velit molestiae sed et aspernatur.
             message:
                 type: string
                 description: Error message
-                example: Commodi facere soluta iure ut autem.
+                example: Aut omnis.
         description: Conflict
         example:
-            code: Velit quo excepturi nostrum neque ad.
-            message: Qui recusandae sit velit.
+            code: Et quia quia repellat aut.
+            message: Rerum alias nisi.
         required:
             - code
             - message
@@ -1448,7 +1459,7 @@ definitions:
             committee_uid:
                 type: string
                 description: Committee UID
-                example: Accusantium quaerat.
+                example: Maxime sunt quidem et consequatur quidem.
             email:
                 type: string
                 description: Survey responder's email
@@ -1456,11 +1467,11 @@ definitions:
             global_exclusion:
                 type: string
                 description: Global exclusion flag
-                example: Necessitatibus similique.
+                example: Ex nesciunt.
             survey_uid:
                 type: string
                 description: Survey UID
-                example: Quis ut qui.
+                example: Nihil repellendus.
             uid:
                 type: string
                 description: Exclusion unique identifier
@@ -1468,14 +1479,14 @@ definitions:
             user_id:
                 type: string
                 description: Recipient's user ID
-                example: Et voluptate est accusantium dignissimos est.
+                example: Quos tempore est.
         example:
-            committee_uid: Aut necessitatibus in est id quo consequatur.
+            committee_uid: Provident ex ad.
             email: test@email.com
-            global_exclusion: Illum ab est velit aperiam recusandae voluptatum.
-            survey_uid: Quo deserunt.
+            global_exclusion: Beatae atque ducimus.
+            survey_uid: Illo quas modi.
             uid: 5f8b3c4d-9a2e-4f1b-8c7d-6e5a4b3c2d1e
-            user_id: Est minus tempore molestiae odio quas incidunt.
+            user_id: Ex doloribus.
         required:
             - uid
     ExclusionUser:
@@ -1488,40 +1499,37 @@ definitions:
                     $ref: '#/definitions/UserEmail'
                 description: User emails
                 example:
-                    - email_address: Eum iste veritatis repellendus quisquam.
-                      id: Aut odio vero et esse et aut.
-                      is_primary: true
-                    - email_address: Eum iste veritatis repellendus quisquam.
-                      id: Aut odio vero et esse et aut.
-                      is_primary: true
-                    - email_address: Eum iste veritatis repellendus quisquam.
-                      id: Aut odio vero et esse et aut.
-                      is_primary: true
+                    - email_address: Fugit laboriosam beatae error qui.
+                      id: Nobis dolores maiores id exercitationem.
+                      is_primary: false
+                    - email_address: Fugit laboriosam beatae error qui.
+                      id: Nobis dolores maiores id exercitationem.
+                      is_primary: false
             id:
                 type: string
                 description: User ID
-                example: Alias maxime id sunt recusandae dolorum.
+                example: Voluptatem provident libero voluptatem ullam.
             username:
                 type: string
                 description: Username
-                example: Ipsum sapiente.
+                example: Libero eos et nesciunt provident adipisci.
         description: User information for an exclusion
         example:
             emails:
-                - email_address: Eum iste veritatis repellendus quisquam.
-                  id: Aut odio vero et esse et aut.
-                  is_primary: true
-                - email_address: Eum iste veritatis repellendus quisquam.
-                  id: Aut odio vero et esse et aut.
-                  is_primary: true
-                - email_address: Eum iste veritatis repellendus quisquam.
-                  id: Aut odio vero et esse et aut.
-                  is_primary: true
-                - email_address: Eum iste veritatis repellendus quisquam.
-                  id: Aut odio vero et esse et aut.
-                  is_primary: true
-            id: Rerum facilis.
-            username: Quaerat doloribus voluptatem repellendus facilis.
+                - email_address: Fugit laboriosam beatae error qui.
+                  id: Nobis dolores maiores id exercitationem.
+                  is_primary: false
+                - email_address: Fugit laboriosam beatae error qui.
+                  id: Nobis dolores maiores id exercitationem.
+                  is_primary: false
+                - email_address: Fugit laboriosam beatae error qui.
+                  id: Nobis dolores maiores id exercitationem.
+                  is_primary: false
+                - email_address: Fugit laboriosam beatae error qui.
+                  id: Nobis dolores maiores id exercitationem.
+                  is_primary: false
+            id: Et quia omnis totam nemo.
+            username: Dolore sit.
     ExtendedExclusionResult:
         title: ExtendedExclusionResult
         type: object
@@ -1529,7 +1537,7 @@ definitions:
             committee_uid:
                 type: string
                 description: Committee UID
-                example: Totam non omnis minima.
+                example: Ut et non ab quaerat.
             email:
                 type: string
                 description: Survey responder's email
@@ -1537,11 +1545,11 @@ definitions:
             global_exclusion:
                 type: string
                 description: Global exclusion flag
-                example: Et rerum dolorem non nisi deserunt.
+                example: Voluptatem recusandae officiis provident velit ratione quod.
             survey_uid:
                 type: string
                 description: Survey UID
-                example: Nesciunt debitis.
+                example: Ut provident beatae non vero facilis.
             uid:
                 type: string
                 description: Exclusion unique identifier
@@ -1551,27 +1559,27 @@ definitions:
             user_id:
                 type: string
                 description: Recipient's user ID
-                example: Et est eos facilis qui.
+                example: Et quibusdam.
         example:
-            committee_uid: Aperiam sapiente aperiam.
+            committee_uid: Consequuntur corporis blanditiis.
             email: test@email.com
-            global_exclusion: Nemo iste qui tempore et fugiat quam.
-            survey_uid: Qui velit est consequuntur.
+            global_exclusion: Illum perferendis tempora qui est cum.
+            survey_uid: Recusandae ipsum aut.
             uid: 5f8b3c4d-9a2e-4f1b-8c7d-6e5a4b3c2d1e
             user:
                 emails:
-                    - email_address: Eum iste veritatis repellendus quisquam.
-                      id: Aut odio vero et esse et aut.
-                      is_primary: true
-                    - email_address: Eum iste veritatis repellendus quisquam.
-                      id: Aut odio vero et esse et aut.
-                      is_primary: true
-                    - email_address: Eum iste veritatis repellendus quisquam.
-                      id: Aut odio vero et esse et aut.
-                      is_primary: true
-                id: Est saepe numquam eum laudantium doloremque eum.
-                username: Id earum quod eum delectus autem et.
-            user_id: Aut in voluptate non.
+                    - email_address: Fugit laboriosam beatae error qui.
+                      id: Nobis dolores maiores id exercitationem.
+                      is_primary: false
+                    - email_address: Fugit laboriosam beatae error qui.
+                      id: Nobis dolores maiores id exercitationem.
+                      is_primary: false
+                    - email_address: Fugit laboriosam beatae error qui.
+                      id: Nobis dolores maiores id exercitationem.
+                      is_primary: false
+                id: Eligendi quasi doloremque quidem.
+                username: Est ducimus ut omnis et.
+            user_id: Qui ut.
         required:
             - uid
     ForbiddenError:
@@ -1581,15 +1589,15 @@ definitions:
             code:
                 type: string
                 description: HTTP status code
-                example: Cumque perspiciatis tempora aspernatur.
+                example: Quia quas non iste magnam optio quidem.
             message:
                 type: string
                 description: Error message
-                example: Tempore ab velit quaerat in.
+                example: Qui eos.
         description: Forbidden
         example:
-            code: Blanditiis qui ut vel est sunt.
-            message: Consequatur repellendus consequatur animi quasi tempora eum.
+            code: Et nemo architecto exercitationem autem.
+            message: Est praesentium.
         required:
             - code
             - message
@@ -1649,15 +1657,15 @@ definitions:
             code:
                 type: string
                 description: HTTP status code
-                example: Aliquam nihil non laboriosam excepturi a mollitia.
+                example: Ipsum sunt.
             message:
                 type: string
                 description: Error message
-                example: Suscipit aut eum libero sint ipsa laudantium.
+                example: Eveniet aliquam provident quam dicta.
         description: Internal server error
         example:
-            code: Quaerat et eius officiis quia.
-            message: Fugit enim fugiat nihil rerum veniam reiciendis.
+            code: Sint sit unde laudantium voluptate.
+            message: Sed velit.
         required:
             - code
             - message
@@ -1672,7 +1680,7 @@ definitions:
             logo_url:
                 type: string
                 description: Project logo URL
-                example: Iusto qui provident dolor.
+                example: Molestiae nobis ducimus hic est.
             name:
                 type: string
                 description: Project name
@@ -1697,7 +1705,7 @@ definitions:
         description: LFX Project information
         example:
             id: 003170000123XHTAA2
-            logo_url: Aut ipsum nulla est in voluptates eius.
+            logo_url: Quas ut et magni repellendus ea.
             name: Express JS
             slug: express-gateway
             status: Active
@@ -1713,15 +1721,34 @@ definitions:
             code:
                 type: string
                 description: HTTP status code
-                example: Harum quaerat sequi perspiciatis omnis provident.
+                example: Autem natus quae ab rerum pariatur.
             message:
                 type: string
                 description: Error message
-                example: Quibusdam sapiente.
+                example: Cumque ad ut.
         description: Not found
         example:
-            code: Rem rem earum nihil.
-            message: Est qui sit earum.
+            code: Ut quo reprehenderit.
+            message: Vel rem vel id nobis optio fugit.
+        required:
+            - code
+            - message
+    PreconditionFailedError:
+        title: PreconditionFailedError
+        type: object
+        properties:
+            code:
+                type: string
+                description: HTTP status code
+                example: Mollitia et reprehenderit rerum.
+            message:
+                type: string
+                description: Error message
+                example: Dolorem velit sit et.
+        description: Precondition failed
+        example:
+            code: Itaque saepe.
+            message: Modi quisquam inventore vitae sed beatae.
         required:
             - code
             - message
@@ -1757,22 +1784,22 @@ definitions:
                 description: List of affected projects
                 example:
                     - id: 003170000123XHTAA2
-                      logo_url: Aut id mollitia voluptas aut maiores.
+                      logo_url: Magnam minus iusto eaque.
                       name: Express JS
                       slug: express-gateway
                       status: Active
                     - id: 003170000123XHTAA2
-                      logo_url: Aut id mollitia voluptas aut maiores.
+                      logo_url: Magnam minus iusto eaque.
                       name: Express JS
                       slug: express-gateway
                       status: Active
                     - id: 003170000123XHTAA2
-                      logo_url: Aut id mollitia voluptas aut maiores.
+                      logo_url: Magnam minus iusto eaque.
                       name: Express JS
                       slug: express-gateway
                       status: Active
                     - id: 003170000123XHTAA2
-                      logo_url: Aut id mollitia voluptas aut maiores.
+                      logo_url: Magnam minus iusto eaque.
                       name: Express JS
                       slug: express-gateway
                       status: Active
@@ -1782,20 +1809,6 @@ definitions:
                     $ref: '#/definitions/ITXPreviewRecipient'
                 description: List of affected recipients
                 example:
-                    - email: john.doe@example.com
-                      first_name: John
-                      last_name: Doe
-                      name: John Doe
-                      role: Voting Rep
-                      user_id: 005f1000009RbC4AAK
-                      username: jdoe
-                    - email: john.doe@example.com
-                      first_name: John
-                      last_name: Doe
-                      name: John Doe
-                      role: Voting Rep
-                      user_id: 005f1000009RbC4AAK
-                      username: jdoe
                     - email: john.doe@example.com
                       first_name: John
                       last_name: Doe
@@ -1827,24 +1840,19 @@ definitions:
                   committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
                   project_name: Kubernetes
                   project_uid: 003170000123XHTAA2
-                - committee_category: Technical Steering Committee
-                  committee_name: Technical Steering Committee
-                  committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                  project_name: Kubernetes
-                  project_uid: 003170000123XHTAA2
             affected_projects:
                 - id: 003170000123XHTAA2
-                  logo_url: Aut id mollitia voluptas aut maiores.
+                  logo_url: Magnam minus iusto eaque.
                   name: Express JS
                   slug: express-gateway
                   status: Active
                 - id: 003170000123XHTAA2
-                  logo_url: Aut id mollitia voluptas aut maiores.
+                  logo_url: Magnam minus iusto eaque.
                   name: Express JS
                   slug: express-gateway
                   status: Active
                 - id: 003170000123XHTAA2
-                  logo_url: Aut id mollitia voluptas aut maiores.
+                  logo_url: Magnam minus iusto eaque.
                   name: Express JS
                   slug: express-gateway
                   status: Active
@@ -1870,15 +1878,15 @@ definitions:
             code:
                 type: string
                 description: HTTP status code
-                example: Ut provident beatae non vero facilis.
+                example: Sunt ipsam dolores voluptas est voluptatum quod.
             message:
                 type: string
                 description: Error message
-                example: Ut et non ab quaerat.
+                example: Ducimus voluptas quos incidunt molestiae.
         description: Service unavailable
         example:
-            code: Voluptatem recusandae officiis provident velit ratione quod.
-            message: Et quibusdam.
+            code: Consequuntur qui vero adipisci quidem officia.
+            message: Repellendus beatae quae impedit quis.
         required:
             - code
             - message
@@ -1906,7 +1914,7 @@ definitions:
                 type: array
                 items:
                     type: string
-                    example: Architecto impedit quia.
+                    example: Explicabo tempore nostrum autem et.
                 description: Array of recipient IDs to resend survey emails to
                 example:
                     - cba14f40-1636-11ec-9621-0242ac130002
@@ -1932,7 +1940,7 @@ definitions:
             nps_value:
                 type: number
                 description: NPS value for this committee
-                example: 0.5321655236543198
+                example: 0.07576220714473221
                 format: double
             project_name:
                 type: string
@@ -1949,23 +1957,23 @@ definitions:
             total_recipients:
                 type: integer
                 description: Total recipients for this committee
-                example: 5888471810541887469
+                example: 3342385424192417081
                 format: int64
             total_responses:
                 type: integer
                 description: Total responses for this committee
-                example: 7906207952282005937
+                example: 3431512978299318982
                 format: int64
         description: Survey committee details
         example:
             committee_name: Technical Steering Committee
             committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-            nps_value: 0.8503424703069261
+            nps_value: 0.5625757406303923
             project_name: Kubernetes
             project_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
             survey_url: https://surveymonkey.com/r/abc123
-            total_recipients: 3298483988605284369
-            total_responses: 6784254985233737776
+            total_recipients: 3785019760556346043
+            total_responses: 6265723139524273506
     SurveyCreateExclusionRequestBody:
         title: SurveyCreateExclusionRequestBody
         type: object
@@ -1973,29 +1981,29 @@ definitions:
             committee_uid:
                 type: string
                 description: Committee UID for survey-specific exclusion
-                example: Quasi unde.
+                example: Et vitae.
             email:
                 type: string
                 description: Survey responder's email
-                example: Facere sit debitis.
+                example: Reiciendis repudiandae vel aspernatur eos est quos.
             global_exclusion:
                 type: string
                 description: Global exclusion flag
-                example: Explicabo vel voluptatum aliquid molestias assumenda.
+                example: Quis dolores.
             survey_uid:
                 type: string
                 description: Survey UID for survey-specific exclusion
-                example: Laudantium in sint incidunt occaecati quasi et.
+                example: Quam rerum sed omnis.
             user_id:
                 type: string
                 description: Recipient's user ID
-                example: Autem neque.
+                example: Voluptates odit velit quis ipsam.
         example:
-            committee_uid: Iure ut qui est.
-            email: Consequatur ducimus.
-            global_exclusion: Ad sed eligendi.
-            survey_uid: Ipsa enim ratione pariatur earum.
-            user_id: Reiciendis impedit tenetur tenetur qui dolor assumenda.
+            committee_uid: Cumque perspiciatis tempora aspernatur.
+            email: Perspiciatis eos earum voluptate.
+            global_exclusion: Tempore ab velit quaerat in.
+            survey_uid: Qui omnis et ut asperiores.
+            user_id: Atque nemo voluptatem et id aut autem.
     SurveyDeleteExclusionRequestBody:
         title: SurveyDeleteExclusionRequestBody
         type: object
@@ -2003,29 +2011,32 @@ definitions:
             committee_uid:
                 type: string
                 description: Committee UID for survey-specific exclusion
-                example: Ratione optio assumenda numquam reiciendis.
+                example: Commodi facere soluta iure ut autem.
             email:
                 type: string
                 description: Survey responder's email
-                example: Tenetur ratione officia.
+                example: Blanditiis qui ut vel est sunt.
             global_exclusion:
                 type: string
                 description: Global exclusion flag
-                example: Quia eaque eaque.
+                example: Velit quo excepturi nostrum neque ad.
             survey_uid:
                 type: string
                 description: Survey UID for survey-specific exclusion
-                example: Exercitationem aliquid debitis beatae ut.
+                example: Voluptate voluptates dicta ratione necessitatibus.
             user_id:
                 type: string
                 description: Recipient's user ID
-                example: Dolores non.
+                example: Consequatur repellendus consequatur animi quasi tempora eum.
         example:
-            committee_uid: Sequi nulla et delectus alias ad et.
-            email: Unde eligendi aperiam sit.
-            global_exclusion: Itaque quia omnis et.
-            survey_uid: Omnis non voluptatem provident sed delectus aperiam.
-            user_id: Nam facilis ducimus.
+            committee_uid: Quaerat et eius officiis quia.
+            email: Qui recusandae sit velit.
+            global_exclusion: Fugit enim fugiat nihil rerum veniam reiciendis.
+            survey_uid: Suscipit aut eum libero sint ipsa laudantium.
+            user_id: Aliquam nihil non laboriosam excepturi a mollitia.
+    SurveyGetSurveyResponseBody:
+        title: SurveyGetSurveyResponseBody
+        $ref: '#/definitions/SurveyScheduleResult'
     SurveyQuestionAnswer:
         title: SurveyQuestionAnswer
         type: object
@@ -2036,8 +2047,6 @@ definitions:
                     $ref: '#/definitions/SurveyAnswerChoice'
                 description: Answers selected or entered by the recipient
                 example:
-                    - choice_id: c-001
-                      text: Strongly agree
                     - choice_id: c-001
                       text: Strongly agree
                     - choice_id: c-001
@@ -2067,8 +2076,6 @@ definitions:
                   text: Strongly agree
                 - choice_id: c-001
                   text: Strongly agree
-                - choice_id: c-001
-                  text: Strongly agree
             question_family: rating
             question_id: q-001
             question_subtype: ranking
@@ -2086,7 +2093,7 @@ definitions:
             created_at:
                 type: string
                 description: When the response record was created (RFC3339)
-                example: "1990-04-10T00:32:21Z"
+                example: "2013-05-30T01:48:04Z"
                 format: date-time
             email:
                 type: string
@@ -2112,7 +2119,7 @@ definitions:
             last_received_time:
                 type: string
                 description: Last time a survey email was received (RFC3339)
-                example: "1997-02-08T10:02:42Z"
+                example: "1993-02-19T02:43:13Z"
                 format: date-time
             membership_tier:
                 type: string
@@ -2135,7 +2142,7 @@ definitions:
             response_datetime:
                 type: string
                 description: When the recipient submitted their response (RFC3339)
-                example: "1991-02-19T05:52:27Z"
+                example: "1984-11-11T02:44:57Z"
                 format: date-time
             response_status:
                 type: string
@@ -2155,7 +2162,7 @@ definitions:
             ses_bounce_diagnostic_code:
                 type: string
                 description: SES bounce diagnostic code
-                example: Hic et aut quo neque.
+                example: Nulla est.
             ses_bounce_subtype:
                 type: string
                 description: SES bounce subtype
@@ -2167,42 +2174,42 @@ definitions:
             ses_complaint_date:
                 type: string
                 description: When the SES complaint was filed (RFC3339)
-                example: "1978-11-27T14:06:08Z"
+                example: "2010-07-14T21:56:30Z"
                 format: date-time
             ses_complaint_exists:
                 type: boolean
                 description: Whether a spam complaint was filed
-                example: true
+                example: false
             ses_complaint_type:
                 type: string
                 description: SES complaint type
-                example: Quos saepe dolor.
+                example: Eius dolorem doloribus eveniet est porro.
             ses_delivery_successful:
                 type: boolean
                 description: Whether SES delivery succeeded
-                example: true
+                example: false
             ses_email_opened:
                 type: boolean
                 description: Whether the recipient opened the survey email
-                example: false
+                example: true
             ses_email_opened_last_time:
                 type: string
                 description: Last time the email was opened (RFC3339)
-                example: "1973-12-31T12:57:37Z"
+                example: "2002-04-16T04:53:50Z"
                 format: date-time
             ses_link_clicked:
                 type: boolean
                 description: Whether the recipient clicked the survey link
-                example: true
+                example: false
             ses_link_clicked_last_time:
                 type: string
                 description: Last time the survey link was clicked (RFC3339)
-                example: "1976-02-07T15:06:53Z"
+                example: "1979-04-12T01:39:58Z"
                 format: date-time
             ses_message_id:
                 type: string
                 description: SES message identifier
-                example: Eos ut et ut quis.
+                example: Dolor enim.
             survey_link:
                 type: string
                 description: Personal survey link for this recipient
@@ -2218,13 +2225,6 @@ definitions:
                           text: Strongly agree
                         - choice_id: c-001
                           text: Strongly agree
-                      question_family: rating
-                      question_id: q-001
-                      question_subtype: ranking
-                      question_text: How satisfied are you with the project governance?
-                    - answers:
-                        - choice_id: c-001
-                          text: Strongly agree
                         - choice_id: c-001
                           text: Strongly agree
                       question_family: rating
@@ -2234,13 +2234,6 @@ definitions:
                     - answers:
                         - choice_id: c-001
                           text: Strongly agree
-                        - choice_id: c-001
-                          text: Strongly agree
-                      question_family: rating
-                      question_id: q-001
-                      question_subtype: ranking
-                      question_text: How satisfied are you with the project governance?
-                    - answers:
                         - choice_id: c-001
                           text: Strongly agree
                         - choice_id: c-001
@@ -2268,13 +2261,13 @@ definitions:
         description: Individual survey response submitted by a recipient
         example:
             committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-            created_at: "1995-04-15T20:25:58Z"
+            created_at: "2010-08-19T20:04:10Z"
             email: john.doe@example.com
             first_name: John
             id: cba14f40-1636-11ec-9621-0242ac130002
             job_title: Principal Engineer
             last_name: Doe
-            last_received_time: "1989-11-13T21:46:25Z"
+            last_received_time: "1980-07-06T09:58:54Z"
             membership_tier: Platinum
             nps_value: 9
             num_automated_reminders_received: 2
@@ -2284,24 +2277,26 @@ definitions:
             project:
                 name: Kubernetes
                 uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-            response_datetime: "1988-03-05T20:26:23Z"
+            response_datetime: "1996-07-19T04:21:37Z"
             response_status: Responded
             role: Voting Rep
-            ses_bounce_diagnostic_code: Rerum quae et dolorem excepturi qui ut.
+            ses_bounce_diagnostic_code: Voluptatem sequi velit odio.
             ses_bounce_subtype: NoEmail
             ses_bounce_type: Permanent
-            ses_complaint_date: "1977-09-21T09:50:19Z"
-            ses_complaint_exists: false
-            ses_complaint_type: Saepe doloribus recusandae.
+            ses_complaint_date: "1994-04-23T20:34:01Z"
+            ses_complaint_exists: true
+            ses_complaint_type: Tenetur voluptatem vel.
             ses_delivery_successful: false
-            ses_email_opened: true
-            ses_email_opened_last_time: "1995-12-01T14:35:53Z"
+            ses_email_opened: false
+            ses_email_opened_last_time: "1984-08-29T03:07:36Z"
             ses_link_clicked: true
-            ses_link_clicked_last_time: "1971-09-29T10:36:58Z"
-            ses_message_id: Explicabo ullam alias quisquam et sed quis.
+            ses_link_clicked_last_time: "1997-01-31T13:43:27Z"
+            ses_message_id: In officia aut.
             survey_link: https://surveymonkey.com/r/abc123
             survey_monkey_question_answers:
                 - answers:
+                    - choice_id: c-001
+                      text: Strongly agree
                     - choice_id: c-001
                       text: Strongly agree
                     - choice_id: c-001
@@ -2311,6 +2306,8 @@ definitions:
                   question_subtype: ranking
                   question_text: How satisfied are you with the project governance?
                 - answers:
+                    - choice_id: c-001
+                      text: Strongly agree
                     - choice_id: c-001
                       text: Strongly agree
                     - choice_id: c-001
@@ -2416,11 +2413,11 @@ definitions:
             committee_category:
                 type: string
                 description: Committee category
-                example: Eius dolor deserunt debitis.
+                example: Voluptas ut aut aut ducimus.
             committee_voting_enabled:
                 type: boolean
                 description: Committee voting enabled
-                example: false
+                example: true
             committees:
                 type: array
                 items:
@@ -2443,51 +2440,35 @@ definitions:
                       survey_url: https://surveymonkey.com/r/abc123
                       total_recipients: 4380493782318789385
                       total_responses: 6703144626018872213
-                    - committee_name: Technical Steering Committee
-                      committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                      nps_value: 0.7338553265470341
-                      project_name: Kubernetes
-                      project_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                      survey_url: https://surveymonkey.com/r/abc123
-                      total_recipients: 4380493782318789385
-                      total_responses: 6703144626018872213
-                    - committee_name: Technical Steering Committee
-                      committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                      nps_value: 0.7338553265470341
-                      project_name: Kubernetes
-                      project_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-                      survey_url: https://surveymonkey.com/r/abc123
-                      total_recipients: 4380493782318789385
-                      total_responses: 6703144626018872213
             created_at:
                 type: string
                 description: Creation timestamp
-                example: "1975-03-27T11:19:35Z"
+                example: "2007-11-26T21:46:43Z"
                 format: date-time
             creator_id:
                 type: string
                 description: Creator's user ID
-                example: Quos voluptate consequatur voluptas placeat.
+                example: Ipsam aut rerum.
             creator_name:
                 type: string
                 description: Creator's full name
-                example: Iusto harum repellat qui odit.
+                example: Vel ut tenetur eius optio.
             creator_username:
                 type: string
                 description: Creator's username
-                example: Eos eaque sapiente qui repellat.
+                example: Quo aut quod.
             email_body:
                 type: string
                 description: Email body HTML
-                example: Dignissimos ipsam eius nisi consequatur necessitatibus molestias.
+                example: Magni est dolor saepe voluptatem et eius.
             email_body_text:
                 type: string
                 description: Email body plain text
-                example: Ab laboriosam.
+                example: Architecto autem corporis sit.
             email_subject:
                 type: string
                 description: Email subject line
-                example: Odit voluptas voluptatibus ducimus nam.
+                example: Rerum nostrum provident nihil quam quaerat.
             is_nps_survey:
                 type: boolean
                 description: Whether this is an NPS survey
@@ -2499,51 +2480,51 @@ definitions:
             last_modified_at:
                 type: string
                 description: Last modification timestamp
-                example: "1972-06-20T05:02:02Z"
+                example: "1990-07-25T08:11:09Z"
                 format: date-time
             last_modified_by:
                 type: string
                 description: User ID of last modifier
-                example: Nobis saepe eos enim adipisci.
+                example: A qui maiores quis.
             latest_automated_reminder_sent_at:
                 type: string
                 description: Latest automated reminder sent date
-                example: "1986-04-07T23:19:55Z"
+                example: "1993-01-29T04:00:23Z"
                 format: date-time
             next_automated_reminder_at:
                 type: string
                 description: Next automated reminder date
-                example: "1977-05-18T07:55:11Z"
+                example: "1985-06-13T23:03:42Z"
                 format: date-time
             nps_value:
                 type: number
                 description: NPS value
-                example: 0.583150336677709
+                example: 0.033217728078517784
                 format: double
             num_automated_reminders_sent:
                 type: integer
                 description: Number of automated reminders sent
-                example: 5196831861939631839
+                example: 4443483387697597299
                 format: int64
             num_automated_reminders_to_send:
                 type: integer
                 description: Number of automated reminders to send
-                example: 8795978192037783985
+                example: 875601028821667251
                 format: int64
             num_detractors:
                 type: integer
                 description: Number of detractors
-                example: 4771319480606979417
+                example: 6750045645114183408
                 format: int64
             num_passives:
                 type: integer
                 description: Number of passives
-                example: 2580277412964340776
+                example: 6079455039953871522
                 format: int64
             num_promoters:
                 type: integer
                 description: Number of promoters
-                example: 4168125815729591074
+                example: 8437784506683622016
                 format: int64
             response_status:
                 type: string
@@ -2556,29 +2537,29 @@ definitions:
             send_immediately:
                 type: boolean
                 description: Whether survey is sent immediately
-                example: true
+                example: false
             stage_filter:
                 type: string
                 description: Project stage filter
-                example: Impedit qui.
+                example: Recusandae accusamus dolores.
             survey_cutoff_date:
                 type: string
                 description: Survey cutoff date
-                example: "1987-08-02T04:20:14Z"
+                example: "1987-08-20T23:35:56Z"
                 format: date-time
             survey_monkey_id:
                 type: string
                 description: SurveyMonkey survey ID
-                example: Expedita voluptas qui atque.
+                example: Ad non.
             survey_reminder_rate_days:
                 type: integer
                 description: Days between reminder emails
-                example: 2227198725388310643
+                example: 5603594052813071246
                 format: int64
             survey_send_date:
                 type: string
                 description: Survey send date
-                example: "1988-08-13T04:18:56Z"
+                example: "2007-10-31T22:26:04Z"
                 format: date-time
             survey_status:
                 type: string
@@ -2592,33 +2573,33 @@ definitions:
             survey_title:
                 type: string
                 description: Survey title
-                example: Et voluptas nesciunt magnam est.
+                example: Natus facilis nostrum aut neque.
             survey_url:
                 type: string
                 description: Survey URL
-                example: Nisi sequi consequuntur rerum.
+                example: Nulla veritatis ut harum possimus totam temporibus.
             total_bounced_emails:
                 type: integer
                 description: Number of bounced emails
-                example: 4007924659459734540
+                example: 8088944149787926723
                 format: int64
             total_recipients:
                 type: integer
                 description: Total number of recipients
-                example: 2617375458690316165
+                example: 3321747974823975969
                 format: int64
             total_responses:
                 type: integer
                 description: Total number of responses
-                example: 687050951074884430
+                example: 4964860841613997229
                 format: int64
             uid:
                 type: string
                 description: Survey unique identifier
                 example: 4e8165a9-9b29-4506-b093-ab0a4aae9b84
         example:
-            committee_category: Esse dolorem.
-            committee_voting_enabled: true
+            committee_category: Eius dolor deserunt debitis.
+            committee_voting_enabled: false
             committees:
                 - committee_name: Technical Steering Committee
                   committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
@@ -2636,38 +2617,38 @@ definitions:
                   survey_url: https://surveymonkey.com/r/abc123
                   total_recipients: 4380493782318789385
                   total_responses: 6703144626018872213
-            created_at: "1974-04-11T09:58:54Z"
-            creator_id: Sed nulla.
-            creator_name: Eligendi eligendi.
-            creator_username: Vel quidem nulla eveniet corporis at.
-            email_body: Itaque saepe.
-            email_body_text: Modi quisquam inventore vitae sed beatae.
-            email_subject: Rerum magni dolorem velit sit et.
+            created_at: "1975-03-27T11:19:35Z"
+            creator_id: Quos voluptate consequatur voluptas placeat.
+            creator_name: Iusto harum repellat qui odit.
+            creator_username: Eos eaque sapiente qui repellat.
+            email_body: Dignissimos ipsam eius nisi consequatur necessitatibus molestias.
+            email_body_text: Ab laboriosam.
+            email_subject: Odit voluptas voluptatibus ducimus nam.
             is_nps_survey: true
-            is_project_survey: true
-            last_modified_at: "1983-05-08T05:30:59Z"
-            last_modified_by: Molestias quis occaecati repellendus.
-            latest_automated_reminder_sent_at: "2009-02-19T07:45:29Z"
-            next_automated_reminder_at: "2004-04-24T08:45:56Z"
-            nps_value: 0.01678886250754297
-            num_automated_reminders_sent: 1416442308113106563
-            num_automated_reminders_to_send: 853716811249958395
-            num_detractors: 201570708445090950
-            num_passives: 250142572852472756
-            num_promoters: 2853001713697540754
+            is_project_survey: false
+            last_modified_at: "1972-06-20T05:02:02Z"
+            last_modified_by: Nobis saepe eos enim adipisci.
+            latest_automated_reminder_sent_at: "1986-07-10T03:12:13Z"
+            next_automated_reminder_at: "1979-09-16T14:12:05Z"
+            nps_value: 0.05736532249032465
+            num_automated_reminders_sent: 687050951074884430
+            num_automated_reminders_to_send: 2617375458690316165
+            num_detractors: 3395132174568004303
+            num_passives: 319433215782903503
+            num_promoters: 364462308703742979
             response_status: scheduled
-            send_immediately: false
-            stage_filter: Vitae odio maiores quia.
-            survey_cutoff_date: "1991-09-03T23:18:14Z"
-            survey_monkey_id: Fugit omnis molestias a fuga eos.
-            survey_reminder_rate_days: 6996222548824721535
-            survey_send_date: "1971-06-01T19:46:10Z"
+            send_immediately: true
+            stage_filter: Impedit qui.
+            survey_cutoff_date: "1987-08-02T04:20:14Z"
+            survey_monkey_id: Expedita voluptas qui atque.
+            survey_reminder_rate_days: 2227198725388310643
+            survey_send_date: "1988-08-13T04:18:56Z"
             survey_status: scheduled
-            survey_title: Ut sapiente iure.
-            survey_url: Ut suscipit perspiciatis cupiditate.
-            total_bounced_emails: 4170793714020573193
-            total_recipients: 8295767598158092021
-            total_responses: 7373958538290696021
+            survey_title: Et voluptas nesciunt magnam est.
+            survey_url: Omnis quidem.
+            total_bounced_emails: 5875431470313327276
+            total_recipients: 6955789393519701233
+            total_responses: 8039975442893499533
             uid: 4e8165a9-9b29-4506-b093-ab0a4aae9b84
         required:
             - uid
@@ -2687,77 +2668,77 @@ definitions:
             creator_id:
                 type: string
                 description: Ignored. The creator is the authenticated user.
-                example: Beatae adipisci quaerat eius sit.
+                example: Temporibus animi occaecati velit odio nulla.
             creator_name:
                 type: string
                 description: Ignored. The creator's name is resolved from the authenticated user.
-                example: Autem accusantium totam iste.
+                example: Dignissimos quo quibusdam non doloremque.
             creator_username:
                 type: string
                 description: Ignored. The creator is the authenticated user.
-                example: Libero eos et nesciunt provident adipisci.
+                example: Fugit officiis cum rerum.
             email_body:
                 type: string
                 description: Email body HTML content
-                example: Consequuntur corporis blanditiis.
+                example: Cupiditate ut labore doloremque.
             email_body_text:
                 type: string
                 description: Email body plain text content
-                example: Illum perferendis tempora qui est cum.
+                example: Cupiditate voluptatum et velit quaerat.
             email_subject:
                 type: string
                 description: Email subject line
-                example: Sit tempora voluptatum recusandae ipsum aut.
+                example: Molestiae aliquam quam.
             is_project_survey:
                 type: boolean
                 description: Whether the survey is project-level (true) or global-level (false)
-                example: false
+                example: true
             send_immediately:
                 type: boolean
                 description: Send immediately (true) or schedule for later (false)
-                example: false
+                example: true
             stage_filter:
                 type: string
                 description: Project stage filter for global surveys
-                example: Provident libero voluptatem ullam.
+                example: Inventore perferendis.
             survey_cutoff_date:
                 type: string
                 description: Survey cutoff/end date (RFC3339 format)
-                example: Enim sint et quia omnis totam nemo.
+                example: Qui sunt ea dicta rerum sapiente.
             survey_monkey_id:
                 type: string
                 description: SurveyMonkey survey ID
-                example: Dignissimos sunt nihil architecto dolorum quis.
+                example: Molestias quis occaecati repellendus.
             survey_reminder_rate_days:
                 type: integer
                 description: Days between automatic reminder emails (0 = no reminders)
-                example: 4659538237104169697
+                example: 4113056882752217672
                 format: int64
             survey_send_date:
                 type: string
                 description: Date to send the survey (RFC3339 format)
-                example: Modi voluptas.
+                example: Nam ut.
             survey_title:
                 type: string
                 description: Survey title
-                example: Quam suscipit.
+                example: Ut sapiente iure.
         example:
             committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-            committee_voting_enabled: true
-            creator_id: Omnis sequi.
-            creator_name: Vitae necessitatibus accusamus ipsum et cum itaque.
-            creator_username: Occaecati id vero.
-            email_body: Consequatur quo dolorem tenetur consequatur modi culpa.
-            email_body_text: Fuga expedita magni in voluptatem tempora id.
-            email_subject: Ipsam laboriosam molestiae.
-            is_project_survey: false
-            send_immediately: true
-            stage_filter: Aut molestiae et.
-            survey_cutoff_date: Nesciunt dolore dolores iste quis et.
-            survey_monkey_id: Ab dolore vero.
-            survey_reminder_rate_days: 6609988692001039494
-            survey_send_date: Quam dolorum consequatur non ex.
-            survey_title: Architecto sed magni culpa explicabo.
+            committee_voting_enabled: false
+            creator_id: Suscipit in fugiat et.
+            creator_name: Modi ratione deleniti odit.
+            creator_username: Sequi ea molestias et ipsam est.
+            email_body: Et aut sit delectus illum.
+            email_body_text: Nihil beatae.
+            email_subject: Suscipit nulla ducimus.
+            is_project_survey: true
+            send_immediately: false
+            stage_filter: Praesentium quaerat qui cum.
+            survey_cutoff_date: Qui in odio doloribus quis.
+            survey_monkey_id: Aut ad hic ut voluptas dolorem animi.
+            survey_reminder_rate_days: 6786656736858788709
+            survey_send_date: Sunt nobis ab eveniet.
+            survey_title: Officia numquam expedita molestiae.
         required:
             - committee_uid
     SurveyTemplate:
@@ -2800,51 +2781,51 @@ definitions:
             committee_voting_enabled:
                 type: boolean
                 description: Whether committee voting is enabled
-                example: false
+                example: true
             creator_id:
                 type: string
                 description: Ignored. The modifier is the authenticated user.
-                example: Quibusdam quasi in tempore beatae.
+                example: Esse dolorem.
             email_body:
                 type: string
                 description: Email body HTML content
-                example: Nisi consequuntur consequuntur possimus voluptatum.
+                example: Possimus minima animi quas vel ipsa quia.
             email_body_text:
                 type: string
                 description: Email body plain text content
-                example: Deleniti quod.
+                example: Ut eos rerum sunt quas quia.
             email_subject:
                 type: string
                 description: Email subject line
-                example: Et reiciendis veniam sint possimus minus.
+                example: Dicta ullam fuga in.
             survey_cutoff_date:
                 type: string
                 description: Survey cutoff/end date (RFC3339 format)
-                example: Enim optio vel nobis vitae corrupti quaerat.
+                example: Sequi at unde quia est et quo.
             survey_reminder_rate_days:
                 type: integer
                 description: Days between automatic reminder emails (0 = no reminders)
-                example: 3891394482161785799
+                example: 7657526051724801674
                 format: int64
             survey_send_date:
                 type: string
                 description: Date to send the survey (RFC3339 format)
-                example: Autem amet.
+                example: Molestias et voluptate nulla voluptatem.
             survey_title:
                 type: string
                 description: Survey title
-                example: Est repellat magnam itaque laudantium ut quae.
+                example: Minima molestiae ut suscipit perspiciatis cupiditate harum.
         example:
             committee_uid: qa1e8536-a985-4cf5-b981-a170927a1d11
-            committee_voting_enabled: true
-            creator_id: Unde soluta est quos necessitatibus.
-            email_body: Quas labore non eos.
-            email_body_text: Quas illo eos at aut doloribus.
-            email_subject: Sed dolore non et tenetur.
-            survey_cutoff_date: Explicabo occaecati non architecto minima est.
-            survey_reminder_rate_days: 296607924047547470
-            survey_send_date: Est doloribus quaerat quos.
-            survey_title: Dolore quia quis ut quas.
+            committee_voting_enabled: false
+            creator_id: Nemo sit repellat.
+            email_body: Atque numquam.
+            email_body_text: Ut maiores et porro.
+            email_subject: Nesciunt mollitia quis omnis.
+            survey_cutoff_date: Maiores exercitationem.
+            survey_reminder_rate_days: 2959019703498977213
+            survey_send_date: Aut tempora officiis voluptatem ducimus.
+            survey_title: Beatae omnis veniam dolorum eaque.
     SurveyValidateEmailRequestBody:
         title: SurveyValidateEmailRequestBody
         type: object
@@ -2852,14 +2833,14 @@ definitions:
             body:
                 type: string
                 description: Email body template
-                example: Ut voluptates aut cupiditate.
+                example: Nihil quasi est fugiat placeat.
             subject:
                 type: string
                 description: Email subject template
-                example: Dolorem voluptatem neque.
+                example: Repellat perferendis aliquid.
         example:
-            body: Eligendi provident temporibus aut sunt.
-            subject: Sed laborum id aut reprehenderit veniam.
+            body: Sit possimus magnam omnis labore dicta.
+            subject: Quasi architecto dignissimos dolorum velit ratione possimus.
     UnauthorizedError:
         title: UnauthorizedError
         type: object
@@ -2867,15 +2848,15 @@ definitions:
             code:
                 type: string
                 description: HTTP status code
-                example: Quis dolores.
+                example: Maiores quia sunt vel quidem nulla.
             message:
                 type: string
                 description: Error message
-                example: Perspiciatis eos earum voluptate.
+                example: Corporis at aliquam.
         description: Unauthorized
         example:
-            code: Atque nemo voluptatem et id aut autem.
-            message: Qui omnis et ut asperiores.
+            code: Eligendi et sed nulla unde nihil.
+            message: Ea odio nostrum temporibus.
         required:
             - code
             - message
@@ -2886,19 +2867,19 @@ definitions:
             email_address:
                 type: string
                 description: Email address
-                example: Cumque nostrum mollitia aut aut eos minus.
+                example: Beatae adipisci quaerat eius sit.
             id:
                 type: string
                 description: Email ID
-                example: Sit non facere error voluptates.
+                example: Autem accusantium totam iste.
             is_primary:
                 type: boolean
                 description: Whether this is the primary email
-                example: false
+                example: true
         description: User email information
         example:
-            email_address: Earum aut.
-            id: In quis voluptatem ipsa molestias at.
+            email_address: Earum quam suscipit debitis fugiat modi voluptas.
+            id: Sunt nihil architecto dolorum.
             is_primary: false
     ValidateEmailResult:
         title: ValidateEmailResult

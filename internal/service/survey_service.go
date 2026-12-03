@@ -157,8 +157,9 @@ func (s *SurveyService) ScheduleSurvey(ctx context.Context, p *survey.ScheduleSu
 	return result, nil
 }
 
-// GetSurvey implements survey.Service.GetSurvey
-func (s *SurveyService) GetSurvey(ctx context.Context, p *survey.GetSurveyPayload) (*survey.SurveyScheduleResult, error) {
+// GetSurvey implements survey.Service.GetSurvey. The result carries the survey's ETag, which a
+// caller sends back as If-Match when updating the survey.
+func (s *SurveyService) GetSurvey(ctx context.Context, p *survey.GetSurveyPayload) (*survey.GetSurveyResult, error) {
 	principal := principalFromCtx(ctx)
 
 	s.logger.DebugContext(ctx, "getting survey",
@@ -223,12 +224,30 @@ func (s *SurveyService) GetSurvey(ctx context.Context, p *survey.GetSurveyPayloa
 		"survey_uid", result.UID,
 	)
 
-	return result, nil
+	getResult := &survey.GetSurveyResult{Survey: result}
+	if itxResponse.ETag != "" {
+		etag := itxResponse.ETag
+		getResult.Etag = &etag
+	}
+	return getResult, nil
 }
 
-// UpdateSurvey implements survey.Service.UpdateSurvey
-func (s *SurveyService) UpdateSurvey(ctx context.Context, p *survey.UpdateSurveyPayload) (*survey.SurveyScheduleResult, error) {
+// UpdateSurvey implements survey.Service.UpdateSurvey. The caller may send the ETag from a GET of
+// the survey as If-Match; ITX then rejects the update if the survey changed since. Without it the
+// update is unconditional. A successful update returns no body: the caller reads the survey again
+// for its new ETag.
+func (s *SurveyService) UpdateSurvey(ctx context.Context, p *survey.UpdateSurveyPayload) error {
 	principal := principalFromCtx(ctx)
+
+	var ifMatch string
+	if p.IfMatch != nil {
+		ifMatch = strings.TrimSpace(*p.IfMatch)
+	}
+	// A wildcard would make ITX update the survey unconditionally, which defeats the lost-update
+	// protection this header exists for.
+	if ifMatch == "*" {
+		return domain.NewValidationError("If-Match must be the ETag returned by GET /surveys/{survey_uid}, not *")
+	}
 
 	s.logger.DebugContext(ctx, "updating survey",
 		"principal", principal,
@@ -243,7 +262,7 @@ func (s *SurveyService) UpdateSurvey(ctx context.Context, p *survey.UpdateSurvey
 	if p.CommitteeUID != nil && *p.CommitteeUID != "" {
 		committeeV1, err := s.mapOptionalCommitteeV2ToV1(ctx, p.CommitteeUID)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if committeeV1 != nil {
 			committees = []string{*committeeV1}
@@ -254,7 +273,7 @@ func (s *SurveyService) UpdateSurvey(ctx context.Context, p *survey.UpdateSurvey
 	// fields come from the authenticated principal; the body's creator_id is ignored.
 	creatorUsername, err := s.principalUsername(ctx)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if clientCreatorDiffers(creatorUsername, nil, p.CreatorID) {
 		s.logger.WarnContext(ctx, "ignoring client-supplied creator fields that differ from the authenticated principal",
@@ -274,25 +293,19 @@ func (s *SurveyService) UpdateSurvey(ctx context.Context, p *survey.UpdateSurvey
 		EmailBodyText:          p.EmailBodyText,
 		Committees:             committees,
 		CommitteeVotingEnabled: p.CommitteeVotingEnabled,
+		IfMatch:                ifMatch,
 	}
 
 	// Call ITX API
-	itxResponse, err := s.surveyClient.UpdateSurvey(ctx, p.SurveyUID, itxRequest)
-	if err != nil {
-		return nil, err
-	}
-
-	// Map response back to goa result (including V1 to V2 ID mapping)
-	result, err := s.mapITXResponseToResult(ctx, itxResponse)
-	if err != nil {
-		return nil, fmt.Errorf("map ITX survey response: %w", err)
+	if err := s.surveyClient.UpdateSurvey(ctx, p.SurveyUID, itxRequest); err != nil {
+		return err
 	}
 
 	s.logger.InfoContext(ctx, "survey updated successfully",
-		"survey_uid", result.UID,
+		"survey_uid", p.SurveyUID,
 	)
 
-	return result, nil
+	return nil
 }
 
 // DeleteSurvey implements survey.Service.DeleteSurvey

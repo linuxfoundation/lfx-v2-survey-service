@@ -23,7 +23,8 @@ func (c *Client) ScheduleSurvey(ctx context.Context, req *itx.ScheduleSurveyRequ
 		fmt.Sprintf("%sv2/surveys/schedule", c.config.BaseURL), body)
 }
 
-// GetSurvey retrieves survey details from ITX
+// GetSurvey retrieves survey details from ITX. The survey's ETag response header is returned in
+// the ETag field of the result.
 func (c *Client) GetSurvey(ctx context.Context, surveyID string, params *itx.GetSurveyParams) (*itx.SurveyScheduleResponse, error) {
 	u, err := url.Parse(fmt.Sprintf("%sv2/surveys/%s/schedule", c.config.BaseURL, surveyID))
 	if err != nil {
@@ -39,17 +40,28 @@ func (c *Client) GetSurvey(ctx context.Context, surveyID string, params *itx.Get
 		}
 		u.RawQuery = q.Encode()
 	}
-	return doJSON[itx.SurveyScheduleResponse](ctx, c, http.MethodGet, u.String(), nil)
-}
-
-// UpdateSurvey updates a survey in ITX (only when status is "disabled")
-func (c *Client) UpdateSurvey(ctx context.Context, surveyID string, req *itx.UpdateSurveyRequest) (*itx.SurveyScheduleResponse, error) {
-	body, err := marshalJSON(req)
+	survey, header, err := doJSONWithHeaders[itx.SurveyScheduleResponse](ctx, c, http.MethodGet, u.String(), nil, nil)
 	if err != nil {
 		return nil, err
 	}
-	return doJSON[itx.SurveyScheduleResponse](ctx, c, http.MethodPut,
-		fmt.Sprintf("%sv2/surveys/%s/schedule", c.config.BaseURL, surveyID), body)
+	survey.ETag = header.Get("ETag")
+	return survey, nil
+}
+
+// UpdateSurvey updates a survey in ITX (only when status is "disabled"). When req.IfMatch is set it
+// is sent as the If-Match header, and ITX rejects the update if the survey has changed since that
+// revision. ITX answers a successful update with no body.
+func (c *Client) UpdateSurvey(ctx context.Context, surveyID string, req *itx.UpdateSurveyRequest) error {
+	body, err := marshalJSON(req)
+	if err != nil {
+		return err
+	}
+	var headers map[string]string
+	if req.IfMatch != "" {
+		headers = map[string]string{"If-Match": req.IfMatch}
+	}
+	return doNoBodyWithHeaders(ctx, c, http.MethodPut,
+		fmt.Sprintf("%sv2/surveys/%s/schedule", c.config.BaseURL, surveyID), body, headers)
 }
 
 // DeleteSurvey deletes a survey in ITX (only when status is "disabled")

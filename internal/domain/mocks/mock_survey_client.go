@@ -16,7 +16,7 @@ import (
 type MockSurveyClient struct {
 	ScheduleSurveyFunc        func(ctx context.Context, req *itx.ScheduleSurveyRequest) (*itx.SurveyScheduleResponse, error)
 	GetSurveyFunc             func(ctx context.Context, surveyID string, queryParams *itx.GetSurveyParams) (*itx.SurveyScheduleResponse, error)
-	UpdateSurveyFunc          func(ctx context.Context, surveyID string, req *itx.UpdateSurveyRequest) (*itx.SurveyScheduleResponse, error)
+	UpdateSurveyFunc          func(ctx context.Context, surveyID string, req *itx.UpdateSurveyRequest) error
 	DeleteSurveyFunc          func(ctx context.Context, surveyID string) error
 	ExtendSurveyFunc          func(ctx context.Context, surveyID string, req *itx.ExtendSurveyRequest) (*itx.SurveyScheduleResponse, error)
 	EnableSurveyFunc          func(ctx context.Context, surveyID string) error
@@ -46,7 +46,7 @@ func (m *MockSurveyClient) GetSurvey(ctx context.Context, surveyID string, query
 	panic("MockSurveyClient.GetSurvey: not configured")
 }
 
-func (m *MockSurveyClient) UpdateSurvey(ctx context.Context, surveyID string, req *itx.UpdateSurveyRequest) (*itx.SurveyScheduleResponse, error) {
+func (m *MockSurveyClient) UpdateSurvey(ctx context.Context, surveyID string, req *itx.UpdateSurveyRequest) error {
 	if m.UpdateSurveyFunc != nil {
 		return m.UpdateSurveyFunc(ctx, surveyID, req)
 	}

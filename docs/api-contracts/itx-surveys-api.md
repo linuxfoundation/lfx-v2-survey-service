@@ -184,9 +184,20 @@ Authorization: Bearer <jwt_token>
 
 Response body is identical to Create Survey response.
 
+**Response Headers**:
+
+```
+ETag: 3
+```
+
+The `ETag` is the survey's revision. Send it back as `If-Match` when updating the survey. It is
+returned in the header only, never in the body.
+
 ### ITX API Endpoint
 
 **Method**: `GET /v2/surveys/{survey_id}/schedule`
+
+**Response Headers**: ITX returns the survey's revision as the `ETag` header, and the proxy passes it through.
 
 **Request Headers**:
 
@@ -231,7 +242,12 @@ Response body is identical to ITX Create Survey response.
 ```
 Authorization: Bearer <jwt_token>
 Content-Type: application/json
+If-Match: 3
 ```
+
+`If-Match` is optional. When sent, use the `ETag` returned by `GET /surveys/{survey_id}`; the update
+is only applied if the survey has not changed since. Without it the update is unconditional. There
+is no ETag on the update response, so read the survey again before updating it a second time.
 
 **Path Parameters**:
 
@@ -240,6 +256,9 @@ Content-Type: application/json
 **Request Body**:
 
 All fields from Create Survey request are optional. Only include fields to be updated.
+This is a partial update: omitted or empty fields are left unchanged, with two exceptions inherited
+from ITX. Omitting `survey_reminder_rate_days` sets it to `0` (no reminders), and
+`committee_voting_enabled` can only be changed to `true`.
 
 ```json
 {
@@ -251,9 +270,14 @@ All fields from Create Survey request are optional. Only include fields to be up
 
 **Note**: The `committee_uid` field (if provided) is converted to the `committees` array when calling ITX API.
 
-**Response**: `200 OK`
+**Response**: `204 No Content` (no body)
 
-Response body is identical to Create Survey response with updated values.
+**Errors**:
+
+| Status | Meaning |
+|--------|---------|
+| `400 Bad Request` | `If-Match` is the wildcard `*`. Send the ETag returned by GET. ITX is not called. |
+| `412 Precondition Failed` | The survey changed since the `If-Match` revision. Read it again and retry. |
 
 **Note**: Updates are only allowed when survey status is 'disabled'.
 
@@ -266,7 +290,13 @@ Response body is identical to Create Survey response with updated values.
 ```
 Authorization: Bearer <oauth2_m2m_token>
 Content-Type: application/json
+If-Match: 3
 ```
+
+The proxy forwards the caller's `If-Match`. ITX applies the update only if the survey is still at
+that revision and otherwise answers `412 Precondition Failed`. ITX also accepts requests without
+`If-Match` and applies them unconditionally. A wildcard `*` is rejected (`400`), by this service
+before ITX is called and by ITX itself.
 
 **Path Parameters**:
 
@@ -274,9 +304,7 @@ Content-Type: application/json
 
 **Request Body**: Same as Proxy API
 
-**Response**: `200 OK`
-
-Response body is identical to ITX Create Survey response with updated values.
+**Response**: `204 No Content` (no body), which the proxy passes through.
 
 ### Field Mapping
 

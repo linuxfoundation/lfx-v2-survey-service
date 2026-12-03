@@ -18,6 +18,20 @@ func BearerTokenAttribute() {
 	})
 }
 
+// EtagAttribute is a reusable ETag header attribute (for responses).
+func EtagAttribute() {
+	Attribute("etag", String, "ETag header value", func() {
+		Example("123")
+	})
+}
+
+// IfMatchAttribute is a reusable If-Match header attribute (for conditional requests).
+func IfMatchAttribute() {
+	Attribute("if_match", String, "If-Match header value for conditional requests", func() {
+		Example("123")
+	})
+}
+
 //
 // Type Definitions
 //
@@ -234,6 +248,14 @@ var NotFoundError = Type("NotFoundError", func() {
 // ConflictError represents a 409 Conflict error
 var ConflictError = Type("ConflictError", func() {
 	Description("Conflict error response")
+	Attribute("code", String, "HTTP status code")
+	Attribute("message", String, "Error message")
+	Required("code", "message")
+})
+
+// PreconditionFailedError represents a 412 Precondition Failed error
+var PreconditionFailedError = Type("PreconditionFailedError", func() {
+	Description("Precondition failed error response: the resource changed since the If-Match revision")
 	Attribute("code", String, "HTTP status code")
 	Attribute("message", String, "Error message")
 	Required("code", "message")

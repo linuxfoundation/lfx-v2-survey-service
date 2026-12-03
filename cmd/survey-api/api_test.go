@@ -246,13 +246,17 @@ func requestFailureRecords(records []map[string]any) []map[string]any {
 	return out
 }
 
-// serveRoutingJSON sends a request with an optional JSON body through h.
+// serveRoutingJSON sends a request with an optional JSON body through h. Updates (PUT) carry an
+// If-Match header; the survey update endpoint accepts it but does not require it.
 func serveRoutingJSON(t *testing.T, h http.Handler, method, target, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(method, target, strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer test-token")
 	if body != "" {
 		req.Header.Set("Content-Type", "application/json")
+	}
+	if method == http.MethodPut {
+		req.Header.Set("If-Match", `3`)
 	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
@@ -333,8 +337,8 @@ func routedEndpoints() []routedEndpoint {
 			}
 		}},
 		{"UpdateSurvey", "PUT", "/surveys/" + surveyUID, `{}`, func(c *handlerClients, err error) {
-			c.survey.UpdateSurveyFunc = func(context.Context, string, *itx.UpdateSurveyRequest) (*itx.SurveyScheduleResponse, error) {
-				return nil, err
+			c.survey.UpdateSurveyFunc = func(context.Context, string, *itx.UpdateSurveyRequest) error {
+				return err
 			}
 		}},
 		{"DeleteSurvey", "DELETE", "/surveys/" + surveyUID, "", func(c *handlerClients, err error) {
@@ -423,6 +427,91 @@ func TestConflictWireStatus(t *testing.T) {
 			assert.Equal(t, "already exists", body["message"])
 		})
 	}
+}
+
+// TestSurveyETagWireBehavior covers the ETag / If-Match contract of GET and PUT /surveys/{survey_uid}
+// through the generated HTTP stack.
+func TestSurveyETagWireBehavior(t *testing.T) {
+	const surveyPath = "/surveys/b03cdbaf-53b1-4d47-bc04-dd7e459dd309"
+
+	put := func(h http.Handler, ifMatch string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPut, surveyPath, strings.NewReader(`{"survey_title":"Renamed"}`))
+		req.Header.Set("Authorization", "Bearer test-token")
+		req.Header.Set("Content-Type", "application/json")
+		if ifMatch != "" {
+			req.Header.Set("If-Match", ifMatch)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+
+	t.Run("GET returns the survey's ETag as a header and not in the body", func(t *testing.T) {
+		h := newRoutingTestHandler(&mocks.MockSurveyClient{
+			GetSurveyFunc: func(context.Context, string, *itx.GetSurveyParams) (*itx.SurveyScheduleResponse, error) {
+				return &itx.SurveyScheduleResponse{ID: "survey-1", SurveyStatus: "scheduled", ETag: `4`}, nil
+			},
+		})
+
+		rec := serveRoutingRequest(t, h, surveyPath)
+
+		require.Equal(t, http.StatusOK, rec.Code, "response body: %s", rec.Body.String())
+		assert.Equal(t, `4`, rec.Header().Get("ETag"))
+		var body map[string]any
+		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+		assert.Equal(t, "survey-1", body["uid"])
+		assert.NotContains(t, body, "etag", "the ETag travels in the header only")
+	})
+
+	t.Run("PUT without If-Match is sent to ITX unconditionally and answers 204", func(t *testing.T) {
+		var sent *itx.UpdateSurveyRequest
+		h := newRoutingTestHandler(&mocks.MockSurveyClient{
+			UpdateSurveyFunc: func(_ context.Context, _ string, req *itx.UpdateSurveyRequest) error {
+				sent = req
+				return nil
+			},
+		})
+
+		rec := put(h, "")
+
+		require.Equal(t, http.StatusNoContent, rec.Code, "response body: %s", rec.Body.String())
+		require.NotNil(t, sent, "ITX must be called")
+		assert.Empty(t, sent.IfMatch, "no precondition is forwarded")
+	})
+
+	t.Run("PUT forwards If-Match to ITX and answers 204 with no body", func(t *testing.T) {
+		var sent *itx.UpdateSurveyRequest
+		h := newRoutingTestHandler(&mocks.MockSurveyClient{
+			UpdateSurveyFunc: func(_ context.Context, _ string, req *itx.UpdateSurveyRequest) error {
+				sent = req
+				return nil
+			},
+		})
+
+		rec := put(h, `3`)
+
+		require.Equal(t, http.StatusNoContent, rec.Code, "response body: %s", rec.Body.String())
+		require.NotNil(t, sent)
+		assert.Equal(t, `3`, sent.IfMatch)
+		assert.Empty(t, rec.Body.String())
+		assert.Empty(t, rec.Header().Get("ETag"), "an update does not return an ETag; the client reads the survey again")
+	})
+
+	t.Run("PUT with a stale If-Match is answered with 412", func(t *testing.T) {
+		h := newRoutingTestHandler(&mocks.MockSurveyClient{
+			UpdateSurveyFunc: func(context.Context, string, *itx.UpdateSurveyRequest) error {
+				return domain.NewPreconditionFailedError("survey has been modified")
+			},
+		})
+
+		rec := put(h, `2`)
+
+		require.Equal(t, http.StatusPreconditionFailed, rec.Code, "response body: %s", rec.Body.String())
+		var body map[string]any
+		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+		assert.Equal(t, "412", body["code"])
+		assert.Equal(t, "survey has been modified", body["message"])
+	})
 }
 
 // newRoutingTestHandler mounts the generated survey HTTP server the same way
@@ -705,24 +794,17 @@ func TestSurveyAPI_Handlers(t *testing.T) {
 				return api.GetSurvey(ctx, &survey.GetSurveyPayload{SurveyUID: "survey-get-1"})
 			},
 			check: func(t *testing.T, got any) {
-				assert.Equal(t, "survey-get-1", got.(*survey.SurveyScheduleResult).UID)
+				assert.Equal(t, "survey-get-1", got.(*survey.GetSurveyResult).Survey.UID)
 			},
 		},
 		{
 			name: "UpdateSurvey",
 			wire: func(c *handlerClients, err error) {
-				c.survey.UpdateSurveyFunc = func(context.Context, string, *itx.UpdateSurveyRequest) (*itx.SurveyScheduleResponse, error) {
-					if err != nil {
-						return nil, err
-					}
-					return &itx.SurveyScheduleResponse{ID: "survey-update-1"}, nil
-				}
+				c.survey.UpdateSurveyFunc = func(context.Context, string, *itx.UpdateSurveyRequest) error { return err }
 			},
 			call: func(ctx context.Context, api *SurveyAPI) (any, error) {
-				return api.UpdateSurvey(ctx, &survey.UpdateSurveyPayload{SurveyUID: "survey-update-1"})
-			},
-			check: func(t *testing.T, got any) {
-				assert.Equal(t, "survey-update-1", got.(*survey.SurveyScheduleResult).UID)
+				ifMatch := `3`
+				return nil, api.UpdateSurvey(ctx, &survey.UpdateSurveyPayload{SurveyUID: "survey-update-1", IfMatch: &ifMatch})
 			},
 		},
 		{

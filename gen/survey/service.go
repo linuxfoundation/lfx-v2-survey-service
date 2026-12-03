@@ -20,10 +20,19 @@ type Service interface {
 	// /surveys/schedule)
 	ScheduleSurvey(context.Context, *ScheduleSurveyPayload) (res *SurveyScheduleResult, err error)
 	// Get survey details (proxies to ITX GET /v2/surveys/{survey_uid})
-	GetSurvey(context.Context, *GetSurveyPayload) (res *SurveyScheduleResult, err error)
+	GetSurvey(context.Context, *GetSurveyPayload) (res *GetSurveyResult, err error)
 	// Update survey (proxies to ITX PUT /v2/surveys/{survey_uid}). Only allowed
-	// when status is 'disabled'
-	UpdateSurvey(context.Context, *UpdateSurveyPayload) (res *SurveyScheduleResult, err error)
+	// when status is 'disabled'. This is a partial update: fields that are omitted
+	// or empty are left unchanged, with two exceptions inherited from ITX.
+	// Omitting survey_reminder_rate_days sets it to 0 (no reminders), and
+	// committee_voting_enabled can only be changed to true. The request may carry
+	// an If-Match header with the ETag returned by GET /surveys/{survey_uid}; the
+	// update is then rejected with 400 when the header is the wildcard * (only a
+	// real ETag is accepted) and 412 when the survey changed since that ETag was
+	// read. Without If-Match the update is unconditional. A successful update
+	// returns 204 No Content; read the survey again for its new ETag before
+	// updating it again.
+	UpdateSurvey(context.Context, *UpdateSurveyPayload) (err error)
 	// Delete survey (proxies to ITX DELETE /v2/surveys/{survey_uid}). Only allowed
 	// when status is 'disabled'
 	DeleteSurvey(context.Context, *DeleteSurveyPayload) (err error)
@@ -286,6 +295,13 @@ type GetSurveyPayload struct {
 	ProjectUids *string
 }
 
+// GetSurveyResult is the result type of the survey service get_survey method.
+type GetSurveyResult struct {
+	Survey *SurveyScheduleResult
+	// ETag header value
+	Etag *string
+}
+
 // Recipient information for preview send
 type ITXPreviewRecipient struct {
 	// LF user ID
@@ -358,6 +374,15 @@ type ListSurveyTemplatesPayload struct {
 
 // Not found error response
 type NotFoundError struct {
+	// HTTP status code
+	Code string
+	// Error message
+	Message string
+}
+
+// Precondition failed error response: the resource changed since the If-Match
+// revision
+type PreconditionFailedError struct {
 	// HTTP status code
 	Code string
 	// Error message
@@ -708,6 +733,8 @@ type UnauthorizedError struct {
 type UpdateSurveyPayload struct {
 	// JWT token
 	Token *string
+	// If-Match header value for conditional requests
+	IfMatch *string
 	// Survey identifier
 	SurveyUID string
 	// Committee UID to send survey to
@@ -845,6 +872,23 @@ func (e *NotFoundError) ErrorName() string {
 // GoaErrorName returns "NotFoundError".
 func (e *NotFoundError) GoaErrorName() string {
 	return "NotFound"
+}
+
+// Error returns an error description.
+func (e *PreconditionFailedError) Error() string {
+	return "Precondition failed error response: the resource changed since the If-Match revision"
+}
+
+// ErrorName returns "PreconditionFailedError".
+//
+// Deprecated: Use GoaErrorName - https://github.com/goadesign/goa/issues/3105
+func (e *PreconditionFailedError) ErrorName() string {
+	return e.GoaErrorName()
+}
+
+// GoaErrorName returns "PreconditionFailedError".
+func (e *PreconditionFailedError) GoaErrorName() string {
+	return "PreconditionFailed"
 }
 
 // Error returns an error description.

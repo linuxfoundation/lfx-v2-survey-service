@@ -87,17 +87,18 @@ func (c *Client) ScheduleSurvey(ctx context.Context, p *ScheduleSurveyPayload) (
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
 //   - error: internal error
-func (c *Client) GetSurvey(ctx context.Context, p *GetSurveyPayload) (res *SurveyScheduleResult, err error) {
+func (c *Client) GetSurvey(ctx context.Context, p *GetSurveyPayload) (res *GetSurveyResult, err error) {
 	var ires any
 	ires, err = c.GetSurveyEndpoint(ctx, p)
 	if err != nil {
 		return
 	}
-	return ires.(*SurveyScheduleResult), nil
+	return ires.(*GetSurveyResult), nil
 }
 
 // UpdateSurvey calls the "update_survey" endpoint of the "survey" service.
 // UpdateSurvey may return the following errors:
+//   - "PreconditionFailed" (type *PreconditionFailedError): Precondition failed
 //   - "BadRequest" (type *BadRequestError): Bad request
 //   - "Unauthorized" (type *UnauthorizedError): Unauthorized
 //   - "Forbidden" (type *ForbiddenError): Forbidden
@@ -106,13 +107,9 @@ func (c *Client) GetSurvey(ctx context.Context, p *GetSurveyPayload) (res *Surve
 //   - "InternalServerError" (type *InternalServerError): Internal server error
 //   - "ServiceUnavailable" (type *ServiceUnavailableError): Service unavailable
 //   - error: internal error
-func (c *Client) UpdateSurvey(ctx context.Context, p *UpdateSurveyPayload) (res *SurveyScheduleResult, err error) {
-	var ires any
-	ires, err = c.UpdateSurveyEndpoint(ctx, p)
-	if err != nil {
-		return
-	}
-	return ires.(*SurveyScheduleResult), nil
+func (c *Client) UpdateSurvey(ctx context.Context, p *UpdateSurveyPayload) (err error) {
+	_, err = c.UpdateSurveyEndpoint(ctx, p)
+	return
 }
 
 // DeleteSurvey calls the "delete_survey" endpoint of the "survey" service.

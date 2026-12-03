@@ -157,6 +157,10 @@ type SurveyScheduleResponse struct {
 	NumAutomatedRemindersSent     *int              `json:"num_automated_reminders_sent,omitempty"`
 	NextAutomatedReminderAt       *string           `json:"next_automated_reminder_at,omitempty"`        // RFC3339 string
 	LatestAutomatedReminderSentAt *string           `json:"latest_automated_reminder_sent_at,omitempty"` // RFC3339 string
+
+	// ETag is the ETag response header of a GET, which names the survey's revision. It is set by
+	// the proxy client and is not part of the ITX JSON body.
+	ETag string `json:"-"`
 }
 
 // SurveyCommittee represents a committee associated with a survey
@@ -184,6 +188,10 @@ type UpdateSurveyRequest struct {
 	EmailBodyText          *string  `json:"email_body_text,omitempty"`
 	Committees             []string `json:"committees,omitempty"`
 	CommitteeVotingEnabled *bool    `json:"committee_voting_enabled,omitempty"`
+
+	// IfMatch is sent as the If-Match request header: the update only applies if the survey is
+	// still at this revision. It is not part of the ITX JSON body.
+	IfMatch string `json:"-"`
 }
 
 // ExtendSurveyRequest represents the request to extend a survey's cutoff date

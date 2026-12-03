@@ -67,6 +67,9 @@ func mapDomainError(ctx context.Context, err error) error {
 		case domain.ErrorTypeConflict:
 			mapped = &survey.ConflictError{Code: "409", Message: domainErr.Message}
 			status = http.StatusConflict
+		case domain.ErrorTypePreconditionFailed:
+			mapped = &survey.PreconditionFailedError{Code: "412", Message: domainErr.Message}
+			status = http.StatusPreconditionFailed
 		case domain.ErrorTypeUnavailable:
 			mapped = &survey.ServiceUnavailableError{Code: "503", Message: domainErr.Message}
 			status = http.StatusServiceUnavailable
@@ -94,7 +97,7 @@ func (api *SurveyAPI) ScheduleSurvey(ctx context.Context, p *survey.ScheduleSurv
 }
 
 // GetSurvey implements survey.Service.GetSurvey
-func (api *SurveyAPI) GetSurvey(ctx context.Context, p *survey.GetSurveyPayload) (*survey.SurveyScheduleResult, error) {
+func (api *SurveyAPI) GetSurvey(ctx context.Context, p *survey.GetSurveyPayload) (*survey.GetSurveyResult, error) {
 	result, err := api.surveyService.GetSurvey(ctx, p)
 	if err != nil {
 		return nil, mapDomainError(ctx, err)
@@ -103,12 +106,11 @@ func (api *SurveyAPI) GetSurvey(ctx context.Context, p *survey.GetSurveyPayload)
 }
 
 // UpdateSurvey implements survey.Service.UpdateSurvey
-func (api *SurveyAPI) UpdateSurvey(ctx context.Context, p *survey.UpdateSurveyPayload) (*survey.SurveyScheduleResult, error) {
-	result, err := api.surveyService.UpdateSurvey(ctx, p)
-	if err != nil {
-		return nil, mapDomainError(ctx, err)
+func (api *SurveyAPI) UpdateSurvey(ctx context.Context, p *survey.UpdateSurveyPayload) error {
+	if err := api.surveyService.UpdateSurvey(ctx, p); err != nil {
+		return mapDomainError(ctx, err)
 	}
-	return result, nil
+	return nil
 }
 
 // DeleteSurvey implements survey.Service.DeleteSurvey

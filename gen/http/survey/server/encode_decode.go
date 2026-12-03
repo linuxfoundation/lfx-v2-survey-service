@@ -174,9 +174,12 @@ func EncodeScheduleSurveyError(encoder func(context.Context, http.ResponseWriter
 // survey get_survey endpoint.
 func EncodeGetSurveyResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
 	return func(ctx context.Context, w http.ResponseWriter, v any) error {
-		res, _ := v.(*survey.SurveyScheduleResult)
+		res, _ := v.(*survey.GetSurveyResult)
 		enc := encoder(ctx, w)
 		body := NewGetSurveyResponseBody(res)
+		if res.Etag != nil {
+			w.Header().Set("Etag", *res.Etag)
+		}
 		w.WriteHeader(http.StatusOK)
 		return enc.Encode(body)
 	}
@@ -319,11 +322,8 @@ func EncodeGetSurveyError(encoder func(context.Context, http.ResponseWriter) goa
 // survey update_survey endpoint.
 func EncodeUpdateSurveyResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
 	return func(ctx context.Context, w http.ResponseWriter, v any) error {
-		res, _ := v.(*survey.SurveyScheduleResult)
-		enc := encoder(ctx, w)
-		body := NewUpdateSurveyResponseBody(res)
-		w.WriteHeader(http.StatusOK)
-		return enc.Encode(body)
+		w.WriteHeader(http.StatusNoContent)
+		return nil
 	}
 }
 
@@ -349,16 +349,21 @@ func DecodeUpdateSurveyRequest(mux goahttp.Muxer, decoder func(*http.Request) go
 
 		var (
 			surveyUID string
+			ifMatch   *string
 			token     *string
 
 			params = mux.Vars(r)
 		)
 		surveyUID = params["survey_uid"]
+		ifMatchRaw := r.Header.Get("If-Match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		tokenRaw := r.Header.Get("Authorization")
 		if tokenRaw != "" {
 			token = &tokenRaw
 		}
-		payload := NewUpdateSurveyPayload(&body, surveyUID, token)
+		payload := NewUpdateSurveyPayload(&body, surveyUID, ifMatch, token)
 		if payload.Token != nil {
 			if strings.Contains(*payload.Token, " ") {
 				// Remove authorization scheme prefix (e.g. "Bearer")
@@ -445,6 +450,19 @@ func EncodeUpdateSurveyError(encoder func(context.Context, http.ResponseWriter) 
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusNotFound)
+			return enc.Encode(body)
+		case "PreconditionFailed":
+			var res *survey.PreconditionFailedError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateSurveyPreconditionFailedResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		case "ServiceUnavailable":
 			var res *survey.ServiceUnavailableError

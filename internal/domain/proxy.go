@@ -18,8 +18,9 @@ type SurveyClient interface {
 	// GetSurvey retrieves survey details from ITX
 	GetSurvey(ctx context.Context, surveyID string, queryParams *itx.GetSurveyParams) (*itx.SurveyScheduleResponse, error)
 
-	// UpdateSurvey updates a survey in ITX (only when status is "disabled")
-	UpdateSurvey(ctx context.Context, surveyID string, req *itx.UpdateSurveyRequest) (*itx.SurveyScheduleResponse, error)
+	// UpdateSurvey updates a survey in ITX (only when status is "disabled"). ITX applies the update
+	// only if the survey is still at the revision in req.IfMatch, and answers with no body.
+	UpdateSurvey(ctx context.Context, surveyID string, req *itx.UpdateSurveyRequest) error
 
 	// DeleteSurvey deletes a survey in ITX (only when status is "disabled")
 	DeleteSurvey(ctx context.Context, surveyID string) error

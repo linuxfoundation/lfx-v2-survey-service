@@ -172,6 +172,8 @@ func (c *Client) mapHTTPError(statusCode int, body []byte) error {
 		return domain.NewNotFoundError(message)
 	case http.StatusConflict:
 		return domain.NewConflictError(message)
+	case http.StatusPreconditionFailed:
+		return domain.NewPreconditionFailedError(message)
 	case http.StatusTooManyRequests, http.StatusServiceUnavailable:
 		return domain.NewUnavailableError(message)
 	default:
@@ -189,39 +191,63 @@ func marshalJSON(v any) (io.Reader, error) {
 	return bytes.NewReader(b), nil
 }
 
-// doJSON executes an HTTP request and decodes the successful JSON response into T.
-// Pass a non-nil body for requests that carry a JSON payload; pass nil for GET / no-body
-// DELETE. When body is non-nil the Content-Type header is set automatically.
-func doJSON[T any](ctx context.Context, c *Client, method, urlStr string, body io.Reader) (*T, error) {
+// send executes an HTTP request against ITX and returns the body and headers of a successful (2xx)
+// response; any other status is mapped to a domain error. When body is non-nil the Content-Type
+// header is set automatically. accept sets the Accept header to JSON, and headers adds further
+// request headers (for example If-Match).
+func (c *Client) send(ctx context.Context, method, urlStr string, body io.Reader, accept bool, headers map[string]string) ([]byte, http.Header, error) {
 	httpReq, err := http.NewRequestWithContext(ctx, method, urlStr, body)
 	if err != nil {
-		return nil, domain.NewInternalError("failed to create request", err)
+		return nil, nil, domain.NewInternalError("failed to create request", err)
 	}
 	if body != nil {
 		httpReq.Header.Set("Content-Type", "application/json")
 	}
-	httpReq.Header.Set("Accept", "application/json")
+	if accept {
+		httpReq.Header.Set("Accept", "application/json")
+	}
 	httpReq.Header.Set("x-scope", "manage:surveys")
+	for name, value := range headers {
+		httpReq.Header.Set(name, value)
+	}
 
 	resp, err := c.httpClient.Do(httpReq)
 	if err != nil {
-		return nil, domain.NewUnavailableError("ITX service request failed", err)
+		return nil, nil, domain.NewUnavailableError("ITX service request failed", err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, domain.NewInternalError("failed to read response", err)
+		return nil, nil, domain.NewInternalError("failed to read response", err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, c.mapHTTPError(resp.StatusCode, respBody)
+		return nil, nil, c.mapHTTPError(resp.StatusCode, respBody)
+	}
+	return respBody, resp.Header, nil
+}
+
+// doJSON executes an HTTP request and decodes the successful JSON response into T.
+// Pass a non-nil body for requests that carry a JSON payload; pass nil for GET / no-body
+// DELETE. When body is non-nil the Content-Type header is set automatically.
+func doJSON[T any](ctx context.Context, c *Client, method, urlStr string, body io.Reader) (*T, error) {
+	result, _, err := doJSONWithHeaders[T](ctx, c, method, urlStr, body, nil)
+	return result, err
+}
+
+// doJSONWithHeaders is doJSON for callers that send extra request headers (for example If-Match)
+// or need the response headers (for example ETag).
+func doJSONWithHeaders[T any](ctx context.Context, c *Client, method, urlStr string, body io.Reader, headers map[string]string) (*T, http.Header, error) {
+	respBody, respHeader, err := c.send(ctx, method, urlStr, body, true, headers)
+	if err != nil {
+		return nil, nil, err
 	}
 
 	var result T
 	if err := json.Unmarshal(respBody, &result); err != nil {
-		return nil, domain.NewInternalError("failed to parse response", err)
+		return nil, nil, domain.NewInternalError("failed to parse response", err)
 	}
-	return &result, nil
+	return &result, respHeader, nil
 }
 
 // doNoBody executes an HTTP request and returns only a success/error signal —
@@ -229,29 +255,13 @@ func doJSON[T any](ctx context.Context, c *Client, method, urlStr string, body i
 // Pass a non-nil body for requests that carry a JSON payload; Content-Type is set
 // automatically when body is non-nil.
 func doNoBody(ctx context.Context, c *Client, method, urlStr string, body io.Reader) error {
-	httpReq, err := http.NewRequestWithContext(ctx, method, urlStr, body)
-	if err != nil {
-		return domain.NewInternalError("failed to create request", err)
-	}
-	if body != nil {
-		httpReq.Header.Set("Content-Type", "application/json")
-	}
-	httpReq.Header.Set("x-scope", "manage:surveys")
+	return doNoBodyWithHeaders(ctx, c, method, urlStr, body, nil)
+}
 
-	resp, err := c.httpClient.Do(httpReq)
-	if err != nil {
-		return domain.NewUnavailableError("ITX service request failed", err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-
-	respBody, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return domain.NewInternalError("failed to read response", err)
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return c.mapHTTPError(resp.StatusCode, respBody)
-	}
-	return nil
+// doNoBodyWithHeaders is doNoBody for callers that send extra request headers (for example If-Match).
+func doNoBodyWithHeaders(ctx context.Context, c *Client, method, urlStr string, body io.Reader, headers map[string]string) error {
+	_, _, err := c.send(ctx, method, urlStr, body, false, headers)
+	return err
 }
 
 // AcceptInvite calls the ITX survey service to enrich all survey-response records for the
