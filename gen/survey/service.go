@@ -31,7 +31,17 @@ type Service interface {
 	// real ETag is accepted) and 412 when the survey changed since that ETag was
 	// read. Without If-Match the update is unconditional. A successful update
 	// returns 204 No Content; read the survey again for its new ETag before
-	// updating it again.
+	// updating it again. Update semantics (see
+	// https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md):
+	// PUT on this proxied resource is a partial merge, not a full replace. This
+	// service forwards only the fields present in the request (committee_uid
+	// becomes a one-element committees list), and ITX owns how they are merged
+	// into the stored survey. creator_id and creator_username are always set to
+	// the authenticated user, whatever the body says, and survey_uid comes from
+	// the path. If-Match: a stale ETag returns 412; the wildcard * returns 400; a
+	// missing header is accepted and the update is unconditional, so this endpoint
+	// never returns 428; any other value is passed through to ITX, which decides
+	// the outcome.
 	UpdateSurvey(context.Context, *UpdateSurveyPayload) (err error)
 	// Delete survey (proxies to ITX DELETE /v2/surveys/{survey_uid}). Only allowed
 	// when status is 'disabled'

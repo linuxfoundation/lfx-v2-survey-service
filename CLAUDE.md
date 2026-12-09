@@ -51,6 +51,14 @@ vulnerability in a dependency version fails the check, reachable or not.
 Accept one only with an ID-scoped entry in `osv-scanner.toml` that names its
 removal condition.
 
+## Update semantics (PUT, PATCH, ETag)
+
+The platform policy for PUT, PATCH and ETag/If-Match is in [update-semantics-policy.md](https://github.com/linuxfoundation/lfx-skills/blob/main/skills/lfx-platform-architecture/references/update-semantics-policy.md).
+
+Rule: a new or changed PUT or PATCH must state full-replace or merge in its Goa description and declare its If-Match behavior (412 for a stale value, 428 for a missing one on v2-owned resources).
+
+This service proxies ITX and owns no survey storage. Today `PUT /surveys/{survey_uid}` is a partial merge owned by ITX, accepts an optional `If-Match` (412 for a stale ETag, 400 for `*`, unconditional when absent, never 428). Its Goa description states this.
+
 ## Architecture
 
 This service is a **stateless HTTP proxy** between LFX Platform V2 clients and the ITX (Linux Foundation IT) survey backend ([itx-service-survey-monkey](https://github.com/linuxfoundation-it/itx-service-survey-monkey)). Its core job is:
