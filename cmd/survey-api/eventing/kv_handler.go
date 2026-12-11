@@ -6,6 +6,7 @@ package eventing
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -24,9 +25,28 @@ const (
 	tombstoneMarker = "!del"
 )
 
+// maxParentWait bounds how long a response waits for its parent survey after the
+// parent is first confirmed missing. Unbounded waits would let permanently
+// orphaned responses fill MaxAckPending and stall the consumer.
+const maxParentWait = 10 * time.Minute
+
 // isTombstonedMapping reports whether a mapping value is a tombstone marker.
 func isTombstonedMapping(value []byte) bool {
 	return string(value) == tombstoneMarker
+}
+
+// clearTombstone marks a restored resource as processed before its restore is
+// published, so a newer delete is not mistaken for a completed one if the
+// post-publish state write is rejected by the source fence.
+func clearTombstone(ctx context.Context, kv domain.EventState, key string, logger *slog.Logger) (retry bool) {
+	if _, err := kv.Put(ctx, key, []byte("1")); err != nil {
+		if errors.Is(err, domain.ErrSourceSuperseded) {
+			return false
+		}
+		logger.With(errKey, err, "key", key).WarnContext(ctx, "failed to clear tombstone before restore; retrying")
+		return true
+	}
+	return false
 }
 
 // kvEntry implements a mock jetstream.KeyValueEntry interface for the handler
@@ -34,6 +54,7 @@ type kvEntry struct {
 	key       string
 	value     []byte
 	operation jetstream.KeyValueOp
+	revision  uint64
 }
 
 func (e *kvEntry) Key() string {
@@ -61,7 +82,7 @@ func (e *kvEntry) Delta() uint64 {
 }
 
 func (e *kvEntry) Revision() uint64 {
-	return 0
+	return e.revision
 }
 
 // kvMessageHandler processes KV update messages from the consumer
@@ -70,7 +91,7 @@ func kvMessageHandler(
 	msg jetstream.Msg,
 	publisher domain.EventPublisher,
 	idMapper domain.IDMapper,
-	mappingsKV jetstream.KeyValue,
+	mappingsKV domain.EventState,
 	v1ObjectsKV jetstream.KeyValue,
 	inviteHandler *SurveyResponseInviteHandler,
 	logger *slog.Logger,
@@ -97,22 +118,28 @@ func kvMessageHandler(
 	}
 
 	// Create a mock KV entry for the handler
+	metadata, metadataErr := msg.Metadata()
+	if metadataErr != nil || metadata == nil {
+		metadata = &jetstream.MsgMetadata{NumDelivered: 1}
+	}
 	entry := &kvEntry{
 		key:       key,
 		value:     msg.Data(),
 		operation: operation,
+		revision:  metadata.Sequence.Stream,
 	}
 
 	// Process the KV entry and check if retry is needed
 	shouldRetry := kvHandler(ctx, entry, publisher, idMapper, mappingsKV, v1ObjectsKV, inviteHandler, logger)
+	if err := domain.CheckSourceFence(ctx); errors.Is(err, domain.ErrSourceSuperseded) {
+		shouldRetry = false
+	}
 
 	// Handle message acknowledgment based on retry decision
 	if shouldRetry {
 		// Get message metadata to determine retry attempt number
-		metadata, err := msg.Metadata()
-		if err != nil {
-			logger.With("error", err, "key", key).Warn("failed to get message metadata, using default delay")
-			metadata = &jetstream.MsgMetadata{NumDelivered: 1}
+		if metadataErr != nil {
+			logger.With("error", metadataErr, "key", key).Warn("failed to get message metadata, using default delay")
 		}
 
 		// Calculate exponential backoff delay based on delivery attempt
@@ -124,7 +151,6 @@ func kvMessageHandler(
 		case 2:
 			delay = 10 * time.Second
 		default:
-			// This case won't be hit if MaxDeliver is set to 3 or less
 			delay = 20 * time.Second
 		}
 
@@ -133,7 +159,7 @@ func kvMessageHandler(
 		if err := msg.NakWithDelay(delay); err != nil {
 			logger.With("error", err, "key", key).Error("failed to NAK KV JetStream message for retry")
 		} else {
-			logger.With("key", key, "attempt", metadata.NumDelivered, "delay_seconds", delay.Seconds()).Debug("NAKed KV message for retry with exponential backoff")
+			logger.With("key", key, "attempt", metadata.NumDelivered, "delay_seconds", delay.Seconds()).Warn("NAKed KV message for recoverable retry with capped backoff")
 		}
 	} else {
 		// Acknowledge the message
@@ -150,7 +176,7 @@ func kvHandler(
 	entry jetstream.KeyValueEntry,
 	publisher domain.EventPublisher,
 	idMapper domain.IDMapper,
-	mappingsKV jetstream.KeyValue,
+	mappingsKV domain.EventState,
 	v1ObjectsKV jetstream.KeyValue,
 	inviteHandler *SurveyResponseInviteHandler,
 	logger *slog.Logger,
@@ -186,7 +212,7 @@ func handleKVPut(
 	entry jetstream.KeyValueEntry,
 	publisher domain.EventPublisher,
 	idMapper domain.IDMapper,
-	mappingsKV jetstream.KeyValue,
+	mappingsKV domain.EventState,
 	v1ObjectsKV jetstream.KeyValue,
 	inviteHandler *SurveyResponseInviteHandler,
 	logger *slog.Logger,
@@ -232,7 +258,7 @@ func handleKVDelete(
 	ctx context.Context,
 	entry jetstream.KeyValueEntry,
 	publisher domain.EventPublisher,
-	mappingsKV jetstream.KeyValue,
+	mappingsKV domain.EventState,
 	logger *slog.Logger,
 ) bool {
 	key := entry.Key()
@@ -245,7 +271,7 @@ func handleKVDelete(
 func handleKVSoftDelete(ctx context.Context,
 	entry jetstream.KeyValueEntry,
 	publisher domain.EventPublisher,
-	mappingsKV jetstream.KeyValue,
+	mappingsKV domain.EventState,
 	logger *slog.Logger,
 ) bool {
 	return handleResourceDelete(ctx, entry, publisher, mappingsKV, logger)
@@ -256,7 +282,7 @@ func handleKVSoftDelete(ctx context.Context,
 func handleResourceDelete(ctx context.Context,
 	entry jetstream.KeyValueEntry,
 	publisher domain.EventPublisher,
-	mappingsKV jetstream.KeyValue,
+	mappingsKV domain.EventState,
 	logger *slog.Logger) bool {
 	// Extract the prefix (everything before the first period) for faster lookup.
 	key := entry.Key()
