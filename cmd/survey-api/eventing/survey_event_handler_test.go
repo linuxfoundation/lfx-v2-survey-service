@@ -417,12 +417,12 @@ func TestHandleSurveyUpdate(t *testing.T) {
 		assert.Empty(t, kv.data)
 	})
 
-	t.Run("a mapping store failure after publish is still acknowledged", func(t *testing.T) {
+	t.Run("a mapping store failure after publish retries", func(t *testing.T) {
 		pub, events := newRecordingPublisher(nil)
 		kv := newFakeKV(nil)
 		kv.putErr = errors.New("kv down")
 
-		assert.False(t, handleSurveyUpdate(ctx, key, surveyV1Data(), pub, v1IDMapper(), kv, discardLogger()))
+		assert.True(t, handleSurveyUpdate(ctx, key, surveyV1Data(), pub, v1IDMapper(), kv, discardLogger()))
 		assert.Len(t, *events, 1)
 	})
 }
@@ -485,12 +485,12 @@ func TestHandleSurveyDelete(t *testing.T) {
 		assert.Equal(t, "1", kv.value("survey.survey-1"))
 	})
 
-	t.Run("a tombstone store failure is still acknowledged", func(t *testing.T) {
+	t.Run("a tombstone store failure retries", func(t *testing.T) {
 		pub, events := newRecordingPublisher(nil)
 		kv := newFakeKV(nil)
 		kv.putErr = errors.New("kv down")
 
-		assert.False(t, handleSurveyDelete(ctx, "survey-1", pub, kv, discardLogger()))
+		assert.True(t, handleSurveyDelete(ctx, "survey-1", pub, kv, discardLogger()))
 		assert.Len(t, *events, 1)
 	})
 }
@@ -506,6 +506,9 @@ func TestIsTransientError(t *testing.T) {
 		{"nil", nil, false},
 		{"nats no responders", nats.ErrNoResponders, true},
 		{"nats timeout", nats.ErrTimeout, true},
+		{"wrapped unavailable domain error", fmt.Errorf("publish: %w", domain.NewUnavailableError("source revision cannot prove current delivery")), true},
+		{"validation domain error", domain.NewValidationError("bad"), false},
+		{"wrapped context canceled", fmt.Errorf("failed to flush published event: %w", context.Canceled), true},
 		{"nats connection closed", nats.ErrConnectionClosed, true},
 		{"nats connection draining", nats.ErrConnectionDraining, true},
 		{"wrapped nats sentinel", fmt.Errorf("publish: %w", nats.ErrNoResponders), true},
